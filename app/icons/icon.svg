@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7cc4ff"/>
+      <stop offset="1" stop-color="#3a5bff"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".55"/>
+    </linearGradient>
+    <linearGradient id="capy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c88a5a"/>
+      <stop offset="1" stop-color="#8f5a33"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="220" fill="url(#bg)"/>
+  <path d="M212 360c0-33 27-60 60-60h170l60 64h250c33 0 60 27 60 60v300c0 33-27 60-60 60H272c-33 0-60-27-60-60z" fill="url(#glass)"/>
+  <ellipse cx="512" cy="560" rx="190" ry="150" fill="url(#capy)"/>
+  <circle cx="420" cy="420" r="30" fill="#8f5a33"/>
+  <circle cx="604" cy="420" r="30" fill="#8f5a33"/>
+  <circle cx="452" cy="540" r="16" fill="#2b1a10"/>
+  <circle cx="572" cy="540" r="16" fill="#2b1a10"/>
+  <ellipse cx="512" cy="610" rx="58" ry="40" fill="#6e4426"/>
+  <rect x="64" y="64" width="896" height="448" rx="220" fill="#fff" opacity=".08"/>
+</svg>

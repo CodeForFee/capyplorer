@@ -1,0 +1,17 @@
+[package]
+name = "cp-fs"
+description = "Streaming directory listing, drives, watcher, folder sizes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+serde.workspace = true
+jwalk.workspace = true
+rayon.workspace = true
+sha2.workspace = true
+xxhash-rust.workspace = true
+notify = "8"
+parking_lot.workspace = true
+windows.workspace = true

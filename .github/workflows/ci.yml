@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install JS dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir ui install --frozen-lockfile
+
+      - name: Type-check UI
+        run: pnpm --dir ui check
+
+      - name: Build UI and indexer sidecar
+        run: |
+          pnpm --dir ui build
+          cargo build -p cp-indexer-svc
+          node scripts/copy-sidecar.mjs debug
+
+      - name: Rust tests
+        run: cargo test --workspace

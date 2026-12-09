@@ -1,0 +1,12 @@
+[package]
+name = "cp-store"
+description = "Local SQLite store: settings, bookmarks, color tags, recent folders."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+serde.workspace = true
+parking_lot.workspace = true
+rusqlite = { version = "0.37", features = ["bundled"] }

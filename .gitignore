@@ -1,0 +1,10 @@
+/target
+node_modules/
+/ui/dist
+/app/gen
+*.log
+/app/binaries
+node_modules/
+
+# agent working memory (local only)
+.agent/

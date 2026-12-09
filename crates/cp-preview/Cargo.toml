@@ -1,0 +1,11 @@
+[package]
+name = "cp-preview"
+description = "Quick Look data: text/code sniffing, image info."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+serde.workspace = true
+image.workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "capyplorer"
+description = "Capyplorer: a fast, light file manager for Windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+cp-core.workspace = true
+cp-fs.workspace = true
+cp-ops.workspace = true
+cp-index.workspace = true
+cp-shell.workspace = true
+cp-preview.workspace = true
+cp-convert.workspace = true
+cp-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+image.workspace = true
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+windows.workspace = true
+trash = "5"

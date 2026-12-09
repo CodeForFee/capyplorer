@@ -1,0 +1,18 @@
+[package]
+name = "cp-index"
+description = "Everything-style file name index: MFT/walker build, live updates, query engine, snapshots."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+cp-fs.workspace = true
+serde.workspace = true
+parking_lot.workspace = true
+rayon.workspace = true
+jwalk.workspace = true
+memchr.workspace = true
+regex.workspace = true
+notify = "8"
+windows.workspace = true

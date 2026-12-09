@@ -1,0 +1,16 @@
+[package]
+name = "cp-ops"
+description = "File operation engine: copy/move/delete queue, conflicts, undo/redo, batch rename."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+serde.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+regex.workspace = true
+xxhash-rust.workspace = true
+trash = "5"
+windows.workspace = true

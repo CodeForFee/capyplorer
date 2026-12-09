@@ -1,0 +1,24 @@
+[package]
+name = "cp-convert"
+description = "Converters: images, PDF, archives, and FFmpeg (downloaded on demand) for audio/video."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+cp-shell.workspace = true
+serde.workspace = true
+image.workspace = true
+jwalk.workspace = true
+sha2.workspace = true
+webp = "0.3"
+ravif = { version = "0.11", default-features = false, features = ["threading"] }
+rgb = "0.8"
+lopdf = "0.38"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sevenz-rust2 = "0.17"
+tar = "0.4"
+zstd = "0.13"
+flate2 = "1"
+ureq = "3"

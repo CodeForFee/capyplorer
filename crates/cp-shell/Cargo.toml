@@ -1,0 +1,13 @@
+[package]
+name = "cp-shell"
+description = "Windows shell integration: thumbnails/icons, native context menu, clipboard, dialogs, WIC decode, registry."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+cp-core.workspace = true
+serde.workspace = true
+crossbeam-channel.workspace = true
+image.workspace = true
+windows.workspace = true

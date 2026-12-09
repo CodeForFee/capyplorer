@@ -1,0 +1,139 @@
+/* Capyplorer design tokens.
+   Dials: variance 4 (familiar layout, distinctive material) · motion 6 (motion carries direction
+   and continuity) · density 7 (a tool used all day). Type: Segoe UI Variable + Cascadia Mono
+   for numbers and paths. Accent: the user's Windows accent, caramel when unavailable. */
+
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+
+  --accent: #e0894a;
+  --accent-rgb: 224 137 74;
+  --on-accent: #fff;
+  --danger: #e5484d;
+  --ok: #30a46c;
+  --warn: #f5a524;
+
+
+  --r-xs: 6px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-xl: 22px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+
+  --row-h: 30px;
+  --titlebar-h: 42px;
+
+  /* Spring curves via linear(): overshoot reads as "liquid", settles fast. */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 26.4%, 1.159, 1.161 30.2%, 1.154 31.7%, 1.115 36.4%, 1.037 44.3%, 1.013 47.4%, 0.996 51.4%, 0.987 55.8%, 0.991 64.6%, 1.001 80.4%, 1);
+  --ease-soft: linear(0, 0.13 6%, 0.45 15%, 0.79 28%, 0.94 40%, 0.99 55%, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 120ms;
+  --t-mid: 220ms;
+  --t-slow: 420ms;
+}
+
+/* Light */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --text: #1b1c20;
+  --text-2: #4b4e58;
+  --text-3: #80848f;
+  --window-tint: rgb(243 244 247 / 0.86);
+  --fallback-bg: #eef0f5;
+  --glass-1: rgb(255 255 255 / 0.94);
+  --glass-2: rgb(255 255 255 / 0.97);
+  --glass-3: #ffffff;
+  --glass-hover: rgb(0 0 0 / 0.045);
+  --glass-press: rgb(0 0 0 / 0.08);
+  --stroke: rgb(0 0 0 / 0.08);
+  --stroke-strong: rgb(0 0 0 / 0.14);
+  --highlight: rgb(255 255 255 / 1);
+  --shadow-1: 0 1px 2px rgb(16 20 40 / 0.06), 0 2px 8px rgb(16 20 40 / 0.05);
+  --shadow-2: 0 8px 24px rgb(16 20 40 / 0.12), 0 2px 6px rgb(16 20 40 / 0.08);
+  --shadow-3: 0 24px 64px rgb(16 20 40 / 0.22), 0 8px 20px rgb(16 20 40 / 0.12);
+  --sel: rgb(var(--accent-rgb) / 0.16);
+  --sel-strong: rgb(var(--accent-rgb) / 0.26);
+  --scrim: rgb(240 242 248 / 0.45);
+  --surface: #ffffff;
+  --surface-2: #f4f5f7;
+  --surface-3: #eceef1;
+  --track: rgb(0 0 0 / 0.055);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --text: #f3f4f7;
+    --text-2: #c9ccd4;
+    --text-3: #959aa6;
+    --window-tint: rgb(26 28 34 / 0.94);
+    --fallback-bg: #1a1c22;
+    --glass-1: #252830;
+    --glass-2: #2d3039;
+    --glass-3: #353945;
+    --glass-hover: rgb(255 255 255 / 0.07);
+    --glass-press: rgb(255 255 255 / 0.12);
+    --stroke: rgb(255 255 255 / 0.09);
+    --stroke-strong: rgb(255 255 255 / 0.16);
+    --highlight: rgb(255 255 255 / 0.05);
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-2: 0 10px 28px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.3);
+    --shadow-3: 0 24px 60px rgb(0 0 0 / 0.55), 0 8px 20px rgb(0 0 0 / 0.35);
+    --sel: rgb(var(--accent-rgb) / 0.3);
+    --sel-strong: rgb(var(--accent-rgb) / 0.45);
+    --scrim: rgb(0 0 0 / 0.45);
+  --surface: #23262d;
+  --surface-2: #2c2f37;
+  --surface-3: #353843;
+  --track: rgb(255 255 255 / 0.07);
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --text: #f3f4f7;
+  --text-2: #c9ccd4;
+  --text-3: #959aa6;
+  --window-tint: rgb(26 28 34 / 0.94);
+  --fallback-bg: #1a1c22;
+  --glass-1: #252830;
+  --glass-2: #2d3039;
+  --glass-3: #353945;
+  --glass-hover: rgb(255 255 255 / 0.07);
+  --glass-press: rgb(255 255 255 / 0.12);
+  --stroke: rgb(255 255 255 / 0.09);
+  --stroke-strong: rgb(255 255 255 / 0.16);
+  --highlight: rgb(255 255 255 / 0.05);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 10px 28px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 24px 60px rgb(0 0 0 / 0.55), 0 8px 20px rgb(0 0 0 / 0.35);
+  --sel: rgb(var(--accent-rgb) / 0.3);
+  --sel-strong: rgb(var(--accent-rgb) / 0.45);
+  --scrim: rgb(0 0 0 / 0.45);
+  --surface: #23262d;
+  --surface-2: #2c2f37;
+  --surface-3: #353843;
+  --track: rgb(255 255 255 / 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-mid: 0ms;
+    --t-slow: 0ms;
+  }
+}
+[data-motion="reduced"] {
+  --t-fast: 0ms;
+  --t-mid: 0ms;
+  --t-slow: 0ms;
+}

@@ -1,0 +1,73 @@
+[workspace]
+resolver = "2"
+members = ["crates/cp-core", "crates/cp-fs", "crates/cp-ops", "crates/cp-index", "crates/cp-indexer-svc", "crates/cp-shell", "crates/cp-store", "crates/cp-preview", "crates/cp-convert", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+cp-core = { path = "crates/cp-core" }
+cp-fs = { path = "crates/cp-fs" }
+cp-ops = { path = "crates/cp-ops" }
+cp-index = { path = "crates/cp-index" }
+cp-shell = { path = "crates/cp-shell" }
+cp-preview = { path = "crates/cp-preview" }
+cp-convert = { path = "crates/cp-convert" }
+cp-store = { path = "crates/cp-store" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+rayon = "1"
+jwalk = "0.8"
+memchr = "2"
+regex = "1"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+sha2 = "0.10"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "tiff", "ico", "webp"] }
+tempfile = "3"
+
+[workspace.dependencies.windows]
+version = "0.61"
+features = [
+  "Win32_Foundation",
+  "Win32_Storage_FileSystem",
+  "Win32_System_IO",
+  "Win32_System_Ioctl",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Ole",
+  "Win32_System_Memory",
+  "Win32_System_DataExchange",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_System_Time",
+  "Win32_System_Pipes",
+  "Win32_System_SystemServices",
+  "Win32_System_WindowsProgramming",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Imaging",
+]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Heavy codecs stay fast in dev builds.
+[profile.dev.package."*"]
+opt-level = 2
