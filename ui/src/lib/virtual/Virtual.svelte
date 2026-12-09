@@ -47,7 +47,10 @@
     void rowHeight;
     void cols;
     void items.length;
-    if (el) queueMicrotask(() => el && (scrollTop = el.scrollTop));
+    if (el)
+      queueMicrotask(() => {
+        if (el) scrollTop = el.scrollTop;
+      });
   });
   // Grid cells share the leftover width so the grid looks justified.
   const cellW = $derived(cellWidth ? Math.floor((width - padding * 2 - gap * (cols - 1)) / cols) : width);

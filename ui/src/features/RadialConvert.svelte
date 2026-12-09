@@ -63,9 +63,11 @@
       py = e.clientY;
     };
     const up = () => {
-      const t = hot >= 0 ? menu.targets[hot] : null;
+      // Read the choice before closing: `menu` and `hot` are derived from ui.radial.
+      const m = ui.radial;
+      const t = m && hot >= 0 ? m.targets[hot] : null;
       close();
-      if (t) void quickConvert(menu.paths, t.id);
+      if (m && t) void quickConvert(m.paths, t.id);
     };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
