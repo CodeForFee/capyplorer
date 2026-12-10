@@ -20,6 +20,6 @@ edit("Cargo.toml", (s) => s.replace(/(\[workspace\.package\]\nversion = )"[^"]+"
 for (const f of ["package.json", "ui/package.json"]) edit(f, (s) => s.replace(/"version": "[^"]+"/, `"version": "${v}"`));
 sh("cargo metadata --format-version 1 > NUL"); // refresh Cargo.lock
 sh(`git commit -am "Release v${v}"`);
-sh(`git tag v${v}`);
+sh(`git tag -a v${v} -m "Capyplorer v${v}"`); // annotated, so --follow-tags pushes it
 sh("git push --follow-tags");
 console.log(`\nv${v} pushed. GitHub Actions is building the release.`);
