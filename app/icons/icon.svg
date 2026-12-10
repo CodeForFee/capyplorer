@@ -1,59 +1,147 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Capyplorer: a folder, no backplate. Amber body, glassy blue band with a tiny capybara face. -->
+  <!-- Capyplorer: a 3D amber folder with a capybara peeking out, gripping the edge. Frameless. -->
   <defs>
+    <!-- folder -->
     <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F2A12E"/>
-      <stop offset="1" stop-color="#D97F12"/>
+      <stop offset="0" stop-color="#F0A13A"/>
+      <stop offset="1" stop-color="#C86F12"/>
+    </linearGradient>
+    <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9A520B"/>
+      <stop offset="1" stop-color="#B8650F"/>
     </linearGradient>
     <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFD866"/>
-      <stop offset="0.55" stop-color="#FFC23D"/>
-      <stop offset="1" stop-color="#F7A928"/>
+      <stop offset="0" stop-color="#FFDB73"/>
+      <stop offset="0.45" stop-color="#FFC13F"/>
+      <stop offset="1" stop-color="#F29A1F"/>
     </linearGradient>
-    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3D8BFF"/>
-      <stop offset="1" stop-color="#1F5FE0"/>
-    </linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="bandSheen" x1="0" y1="0" x2="0" y2="1">
+    <radialGradient id="frontGlow" cx="0.3" cy="0.15" r="0.9">
       <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frontShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#7A3E00" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7A3E00" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF6D6"/>
+      <stop offset="1" stop-color="#FFE08A"/>
+    </linearGradient>
+
+    <!-- capybara -->
+    <radialGradient id="fur" cx="0.38" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#D59A62"/>
+      <stop offset="0.55" stop-color="#A8673A"/>
+      <stop offset="1" stop-color="#6E3C1C"/>
+    </radialGradient>
+    <radialGradient id="muzzle" cx="0.45" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#E2B183"/>
+      <stop offset="1" stop-color="#B57B4B"/>
+    </radialGradient>
+    <radialGradient id="ear" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#9C5E33"/>
+      <stop offset="1" stop-color="#5E3216"/>
+    </radialGradient>
+    <radialGradient id="nose" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#6B3B1E"/>
+      <stop offset="1" stop-color="#3A1C0B"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#3B2414"/>
+      <stop offset="1" stop-color="#120804"/>
+    </radialGradient>
+    <radialGradient id="paw" cx="0.4" cy="0.25" r="0.85">
+      <stop offset="0" stop-color="#C98B55"/>
+      <stop offset="1" stop-color="#7E4723"/>
+    </radialGradient>
+
+    <!-- glass band -->
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4C9BFF"/>
+      <stop offset="1" stop-color="#1D5BE0"/>
+    </linearGradient>
+    <linearGradient id="bandGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.65"/>
       <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
-      <feOffset dy="14"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="16"/>
+      <feOffset dy="18"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <clipPath id="frontClip">
+      <path d="M92 506c0-36.5 29.5-66 66-66h708c36.5 0 66 29.5 66 66v300c0 36.5-29.5 66-66 66H158c-36.5 0-66-29.5-66-66z"/>
+    </clipPath>
   </defs>
 
-  <g filter="url(#shadow)">
-    <!-- back panel with the tab -->
-    <path d="M96 248c0-39.8 32.2-72 72-72h208c22.6 0 43.9 10.6 57.5 28.7l33 44c6.8 9 17.4 14.3 28.7 14.3H856c39.8 0 72 32.2 72 72v444c0 39.8-32.2 72-72 72H168c-39.8 0-72-32.2-72-72z" fill="url(#back)"/>
-    <!-- paper peeking out -->
-    <rect x="164" y="300" width="696" height="300" rx="28" fill="#FFF8E7"/>
-    <rect x="164" y="300" width="696" height="300" rx="28" fill="#000" opacity="0.04"/>
+  <g filter="url(#drop)">
+    <!-- back panel with tab -->
+    <path d="M92 252c0-36.5 29.5-66 66-66h196c21.8 0 42.2 10.8 54.5 28.8l30.6 44.8c6.1 9 16.3 14.4 27.2 14.4H866c36.5 0 66 29.5 66 66v466c0 36.5-29.5 66-66 66H158c-36.5 0-66-29.5-66-66z" fill="url(#back)"/>
+    <!-- back panel top highlight -->
+    <path d="M158 186h196c21.8 0 42.2 10.8 54.5 28.8l30.6 44.8c6.1 9 16.3 14.4 27.2 14.4H866c36.5 0 66 29.5 66 66v12c0-36.5-29.5-66-66-66H466.3c-10.9 0-21.1-5.4-27.2-14.4l-30.6-44.8C396.2 208.8 375.8 198 354 198H158c-36.5 0-66 29.5-66 66v-12c0-36.5 29.5-66 66-66z" fill="#FFE2A8" opacity="0.6"/>
+    <!-- inside of the folder (depth) -->
+    <rect x="132" y="318" width="760" height="160" rx="40" fill="url(#inside)"/>
+
+    <!-- capybara (drawn before the front panel so it sits inside the folder) -->
+    <g>
+      <ellipse cx="512" cy="462" rx="220" ry="34" fill="#4A2300" opacity="0.35" filter="url(#soft)"/>
+      <!-- small rounded ears high on the head -->
+      <ellipse cx="398" cy="236" rx="28" ry="22" transform="rotate(-18 398 236)" fill="url(#ear)"/>
+      <ellipse cx="626" cy="236" rx="28" ry="22" transform="rotate(18 626 236)" fill="url(#ear)"/>
+      <ellipse cx="400" cy="240" rx="13" ry="9" transform="rotate(-18 400 240)" fill="#3E1E0B" opacity="0.6"/>
+      <ellipse cx="624" cy="240" rx="13" ry="9" transform="rotate(18 624 240)" fill="#3E1E0B" opacity="0.6"/>
+      <!-- boxy head with a flat top -->
+      <path d="M346 470c-10-92-2-164 34-200 26-26 72-34 132-34s106 8 132 34c36 36 44 108 34 200z" fill="url(#fur)"/>
+      <ellipse cx="476" cy="270" rx="120" ry="30" fill="#FFFFFF" opacity="0.13" filter="url(#soft)"/>
+      <!-- big blunt muzzle -->
+      <path d="M392 470c-4-58 22-106 120-106s124 48 120 106z" fill="url(#muzzle)"/>
+      <!-- eyes set high and wide -->
+      <ellipse cx="428" cy="318" rx="17" ry="19" fill="url(#eye)"/>
+      <ellipse cx="596" cy="318" rx="17" ry="19" fill="url(#eye)"/>
+      <circle cx="422" cy="311" r="6.5" fill="#FFFFFF"/>
+      <circle cx="590" cy="311" r="6.5" fill="#FFFFFF"/>
+      <circle cx="433" cy="325" r="3" fill="#FFFFFF" opacity="0.7"/>
+      <circle cx="601" cy="325" r="3" fill="#FFFFFF" opacity="0.7"/>
+      <!-- wide flat nose on top of the muzzle, slit nostrils -->
+      <path d="M452 392c0-12 27-18 60-18s60 6 60 18-24 22-60 22-60-10-60-22z" fill="url(#nose)"/>
+      <ellipse cx="490" cy="384" rx="18" ry="5" fill="#FFFFFF" opacity="0.25"/>
+      <path d="M494 392q-6 8-2 14M530 392q6 8 2 14" fill="none" stroke="#120601" stroke-width="7" stroke-linecap="round"/>
+      <!-- calm little smile -->
+      <path d="M494 438q18 10 36 0" fill="none" stroke="#6A3A1A" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="400" cy="372" rx="22" ry="11" fill="#F08A6C" opacity="0.3"/>
+      <ellipse cx="624" cy="372" rx="22" ry="11" fill="#F08A6C" opacity="0.3"/>
+    </g>
+
     <!-- front panel -->
-    <path d="M96 418c0-39.8 32.2-72 72-72h688c39.8 0 72 32.2 72 72v374c0 39.8-32.2 72-72 72H168c-39.8 0-72-32.2-72-72z" fill="url(#front)"/>
-    <!-- top highlight on the front panel -->
-    <path d="M168 346h688c39.8 0 72 32.2 72 72v28c0-39.8-32.2-72-72-72H168c-39.8 0-72 32.2-72 72v-28c0-39.8 32.2-72 72-72z" fill="#FFFFFF" opacity="0.55"/>
-    <path d="M96 418c0-39.8 32.2-72 72-72h688c39.8 0 72 32.2 72 72v120H96z" fill="url(#sheen)" opacity="0.35"/>
+    <path d="M92 506c0-36.5 29.5-66 66-66h708c36.5 0 66 29.5 66 66v300c0 36.5-29.5 66-66 66H158c-36.5 0-66-29.5-66-66z" fill="url(#front)"/>
+    <g clip-path="url(#frontClip)">
+      <rect x="92" y="440" width="840" height="432" fill="url(#frontGlow)"/>
+      <rect x="92" y="440" width="840" height="432" fill="url(#frontShade)"/>
+      <!-- bright rim along the top edge -->
+      <rect x="92" y="440" width="840" height="16" fill="url(#rim)" opacity="0.9"/>
+    </g>
+
+    <!-- paws gripping the edge -->
+    <g>
+      <path d="M318 438c0-20 18-32 40-32s40 12 40 32v26c0 12-10 20-22 20h-36c-12 0-22-8-22-20z" fill="url(#paw)"/>
+      <path d="M626 438c0-20 18-32 40-32s40 12 40 32v26c0 12-10 20-22 20h-36c-12 0-22-8-22-20z" fill="url(#paw)"/>
+      <g stroke="#5E3216" stroke-width="5" stroke-linecap="round" opacity="0.65">
+        <path d="M345 462v16M358 460v18M371 462v16"/>
+        <path d="M653 462v16M666 460v18M679 462v16"/>
+      </g>
+      <ellipse cx="350" cy="424" rx="14" ry="7" fill="#FFFFFF" opacity="0.22"/>
+      <ellipse cx="658" cy="424" rx="14" ry="7" fill="#FFFFFF" opacity="0.22"/>
+    </g>
 
     <!-- glassy blue band -->
-    <rect x="300" y="612" width="424" height="164" rx="82" fill="url(#band)"/>
-    <rect x="300" y="612" width="424" height="82" rx="41" fill="url(#bandSheen)"/>
-    <!-- capybara face: ears, eyes, nose -->
-    <g fill="#FFFFFF">
-      <circle cx="430" cy="694" r="18"/>
-      <circle cx="594" cy="694" r="18"/>
-      <rect x="478" y="718" width="68" height="30" rx="15" opacity="0.92"/>
-    </g>
-    <g fill="#163E9E">
-      <circle cx="436" cy="690" r="7"/>
-      <circle cx="600" cy="690" r="7"/>
-    </g>
+    <rect x="312" y="690" width="400" height="104" rx="52" fill="url(#band)"/>
+    <rect x="312" y="690" width="400" height="104" rx="52" fill="none" stroke="#9CC6FF" stroke-opacity="0.55" stroke-width="3"/>
+    <rect x="332" y="698" width="360" height="44" rx="22" fill="url(#bandGloss)"/>
+    <rect x="378" y="760" width="268" height="10" rx="5" fill="#0E3FA8" opacity="0.35"/>
   </g>
 </svg>
