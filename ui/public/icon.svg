@@ -1,25 +1,59 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Capyplorer: a folder, no backplate. Amber body, glassy blue band with a tiny capybara face. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7cc4ff"/>
-      <stop offset="1" stop-color="#3a5bff"/>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2A12E"/>
+      <stop offset="1" stop-color="#D97F12"/>
     </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity=".55"/>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD866"/>
+      <stop offset="0.55" stop-color="#FFC23D"/>
+      <stop offset="1" stop-color="#F7A928"/>
     </linearGradient>
-    <linearGradient id="capy" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c88a5a"/>
-      <stop offset="1" stop-color="#8f5a33"/>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3D8BFF"/>
+      <stop offset="1" stop-color="#1F5FE0"/>
     </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bandSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="14"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="220" fill="url(#bg)"/>
-  <path d="M212 360c0-33 27-60 60-60h170l60 64h250c33 0 60 27 60 60v300c0 33-27 60-60 60H272c-33 0-60-27-60-60z" fill="url(#glass)"/>
-  <ellipse cx="512" cy="560" rx="190" ry="150" fill="url(#capy)"/>
-  <circle cx="420" cy="420" r="30" fill="#8f5a33"/>
-  <circle cx="604" cy="420" r="30" fill="#8f5a33"/>
-  <circle cx="452" cy="540" r="16" fill="#2b1a10"/>
-  <circle cx="572" cy="540" r="16" fill="#2b1a10"/>
-  <ellipse cx="512" cy="610" rx="58" ry="40" fill="#6e4426"/>
-  <rect x="64" y="64" width="896" height="448" rx="220" fill="#fff" opacity=".08"/>
+
+  <g filter="url(#shadow)">
+    <!-- back panel with the tab -->
+    <path d="M96 248c0-39.8 32.2-72 72-72h208c22.6 0 43.9 10.6 57.5 28.7l33 44c6.8 9 17.4 14.3 28.7 14.3H856c39.8 0 72 32.2 72 72v444c0 39.8-32.2 72-72 72H168c-39.8 0-72-32.2-72-72z" fill="url(#back)"/>
+    <!-- paper peeking out -->
+    <rect x="164" y="300" width="696" height="300" rx="28" fill="#FFF8E7"/>
+    <rect x="164" y="300" width="696" height="300" rx="28" fill="#000" opacity="0.04"/>
+    <!-- front panel -->
+    <path d="M96 418c0-39.8 32.2-72 72-72h688c39.8 0 72 32.2 72 72v374c0 39.8-32.2 72-72 72H168c-39.8 0-72-32.2-72-72z" fill="url(#front)"/>
+    <!-- top highlight on the front panel -->
+    <path d="M168 346h688c39.8 0 72 32.2 72 72v28c0-39.8-32.2-72-72-72H168c-39.8 0-72 32.2-72 72v-28c0-39.8 32.2-72 72-72z" fill="#FFFFFF" opacity="0.55"/>
+    <path d="M96 418c0-39.8 32.2-72 72-72h688c39.8 0 72 32.2 72 72v120H96z" fill="url(#sheen)" opacity="0.35"/>
+
+    <!-- glassy blue band -->
+    <rect x="300" y="612" width="424" height="164" rx="82" fill="url(#band)"/>
+    <rect x="300" y="612" width="424" height="82" rx="41" fill="url(#bandSheen)"/>
+    <!-- capybara face: ears, eyes, nose -->
+    <g fill="#FFFFFF">
+      <circle cx="430" cy="694" r="18"/>
+      <circle cx="594" cy="694" r="18"/>
+      <rect x="478" y="718" width="68" height="30" rx="15" opacity="0.92"/>
+    </g>
+    <g fill="#163E9E">
+      <circle cx="436" cy="690" r="7"/>
+      <circle cx="600" cy="690" r="7"/>
+    </g>
+  </g>
 </svg>
