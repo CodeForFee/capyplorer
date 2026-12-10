@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { CircleAlert, CircleCheck, Info, X } from "@lucide/svelte";
   import { flip } from "svelte/animate";
   import { rise } from "../lib/motion/motion";
@@ -6,14 +7,14 @@
 </script>
 
 <div class="toasts" aria-live="polite">
-  {#each ui.toasts as t (t.id)}
-    <div class="toast glass-float" class:error={t.kind === "error"} animate:flip={{ duration: 260 }} transition:rise={{ y: 18 }}>
-      {#if t.kind === "error"}<CircleAlert size={16} />{:else if t.kind === "ok"}<CircleCheck size={16} />{:else}<Info size={16} />{/if}
-      <span class="txt">{t.text}</span>
-      {#if t.action}
-        <button class="btn ghost act" onclick={() => { t.action?.run(); dismiss(t.id); }}>{t.action.label}</button>
+  {#each ui.toasts as toast (toast.id)}
+    <div class="toast glass-float" class:error={toast.kind === "error"} animate:flip={{ duration: 260 }} transition:rise={{ y: 18 }}>
+      {#if toast.kind === "error"}<CircleAlert size={16} />{:else if toast.kind === "ok"}<CircleCheck size={16} />{:else}<Info size={16} />{/if}
+      <span class="txt">{toast.text}</span>
+      {#if toast.action}
+        <button class="btn ghost act" onclick={() => { toast.action?.run(); dismiss(toast.id); }}>{toast.action.label}</button>
       {/if}
-      <button class="btn ghost icon-btn x" aria-label="Dismiss" onclick={() => dismiss(t.id)}><X size={13} /></button>
+      <button class="btn ghost icon-btn x" aria-label={t("Dismiss")} onclick={() => dismiss(toast.id)}><X size={13} /></button>
     </div>
   {/each}
 </div>

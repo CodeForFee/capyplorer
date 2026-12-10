@@ -1,5 +1,6 @@
 <!-- Right-side details: the file itself on top, facts and actions below. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { Copy, ExternalLink, Eye, FolderOpen } from "@lucide/svelte";
   import { dateFull, kindLabel, size } from "../lib/format";
   import { api } from "../lib/ipc/api";
@@ -44,12 +45,12 @@
         <span class="kind">{kindLabel(item.kind, item.name)}</span>
 
         <dl>
-          {#if !item.isDir}<dt>Size</dt><dd>{size(item.size)}</dd>{/if}
-          {#if dims}<dt>Dimensions</dt><dd>{dims.width} × {dims.height}</dd>{/if}
-          <dt>Modified</dt><dd>{dateFull(item.modified)}</dd>
-          <dt>Created</dt><dd>{dateFull(item.created)}</dd>
+          {#if !item.isDir}<dt>{t("Size")}</dt><dd>{size(item.size)}</dd>{/if}
+          {#if dims}<dt>{t("Dimensions")}</dt><dd>{dims.width} × {dims.height}</dd>{/if}
+          <dt>{t("Modified")}</dt><dd>{dateFull(item.modified)}</dd>
+          <dt>{t("Created")}</dt><dd>{dateFull(item.created)}</dd>
           {#if !pane.folder}
-            <dt>Folder</dt>
+            <dt>{t("Folder")}</dt>
             <dd><button class="link" onclick={() => { const d = parent(item!.path); if (d) pane.navigate(d, "push", item!.path); }}>{parent(item.path)}</button></dd>
           {/if}
         </dl>
@@ -58,15 +59,15 @@
           <button class="btn primary" onclick={() => (item!.isDir ? pane.navigate(item!.path) : api.open(item!.path))}>
             {#if item.isDir}<FolderOpen size={14} />{:else}<ExternalLink size={14} />{/if} Open
           </button>
-          {#if !item.isDir}<button class="btn" title="Quick Look (Space)" onclick={() => (ui.quickLook = true)}><Eye size={14} /></button>{/if}
-          <button class="btn" title="Copy path" onclick={copyPath}><Copy size={14} /></button>
+          {#if !item.isDir}<button class="btn" title={t("Quick Look (Space)")} onclick={() => (ui.quickLook = true)}><Eye size={14} /></button>{/if}
+          <button class="btn" title={t("Copy path")} onclick={copyPath}><Copy size={14} /></button>
         </div>
       </div>
     {/key}
   {:else}
     <div class="empty">
       <Eye size={28} strokeWidth={1.4} />
-      <span>Select a file to see it here</span>
+      <span>{t("Select a file to see it here")}</span>
     </div>
   {/if}
 </aside>

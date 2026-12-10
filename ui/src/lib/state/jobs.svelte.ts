@@ -1,3 +1,4 @@
+import { t } from "../i18n.svelte";
 // File-op jobs and background tasks, fed by backend events.
 
 import { api, on } from "../ipc/api";
@@ -58,12 +59,12 @@ export async function initJobs() {
 
 function taskToast(label: string, r: BatchResult) {
   const first = r.outputs[0];
-  if (r.errors.length) toast(`${label}: ${r.outputs.length} done, ${r.errors.length} failed — ${r.errors[0]}`, { kind: "error", ttl: 9000 });
+  if (r.errors.length) toast(`${label}: ${t("{ok} done, {bad} failed", { ok: r.outputs.length, bad: r.errors.length })} — ${r.errors[0]}`, { kind: "error", ttl: 9000 });
   else
-    toast(`${label}: done`, {
+    toast(`${label}: ${t("done")}`, {
       kind: "ok",
       action: first
-        ? { label: "Show", run: () => { const d = parent(first); if (d) activePane().navigate(d, "push", first); } }
+        ? { label: t("Show"), run: () => { const d = parent(first); if (d) activePane().navigate(d, "push", first); } }
         : undefined,
     });
 }
@@ -72,12 +73,12 @@ function finished(p: JobProgress) {
   const verb = { copy: "Copied", move: "Moved", delete: "Deleted", deletePermanent: "Deleted permanently" }[p.kind];
   if (p.state === "done") {
     const n = p.filesTotal || p.filesDone;
-    toast(`${verb} ${n} item${n === 1 ? "" : "s"}`, {
+    toast(t(n === 1 ? "{verb} {n} item" : "{verb} {n} items", { verb: t(verb), n }), {
       kind: "ok",
-      action: ui.history.canUndo && p.kind !== "deletePermanent" ? { label: "Undo", run: () => undo() } : undefined,
+      action: ui.history.canUndo && p.kind !== "deletePermanent" ? { label: t("Undo"), run: () => undo() } : undefined,
     });
   } else if (p.state === "failed") {
-    toast(`${p.errors.length} problem${p.errors.length === 1 ? "" : "s"}: ${p.errors[0] ?? ""}`, { kind: "error", ttl: 9000 });
+    toast(`${t("{n} problem(s)", { n: p.errors.length })}: ${p.errors[0] ?? ""}`, { kind: "error", ttl: 9000 });
   }
   setTimeout(() => {
     jobs.list = jobs.list.filter((j) => j.id !== p.id);
@@ -105,7 +106,7 @@ function handleTask(e: TaskEvent) {
       cb?.(e.result);
       const r = e.result as BatchResult | undefined;
       if (r && Array.isArray(r.outputs) && !quietTasks.has(e.id)) taskToast(label, r);
-    } else if (e.state === "failed") toast(`${label} failed: ${e.error}`, { kind: "error", ttl: 8000 });
+    } else if (e.state === "failed") toast(`${label} ${t("failed")}: ${e.error}`, { kind: "error", ttl: 8000 });
     setTimeout(() => (jobs.tasks = jobs.tasks.filter((t) => t.id !== e.id)), 2500);
   }
 }

@@ -1,3 +1,4 @@
+import { t } from "./i18n.svelte";
 // Locations are plain Windows paths, or virtual views under "cp://".
 
 export const HOME = "cp://home";
@@ -70,15 +71,15 @@ export function title(location: string, knownNames: Record<string, string> = {})
   const l = parse(location);
   switch (l.kind) {
     case "home":
-      return "Home";
+      return t("Home");
     case "trash":
-      return "Recycle Bin";
+      return t("Recycle Bin");
     case "search":
-      return `Search: ${l.query}`;
+      return `${t("Search")}: ${l.query}`;
     case "usage":
-      return `Space: ${baseName(l.root)}`;
+      return `${t("Disk space")}: ${baseName(l.root)}`;
     case "dupes":
-      return `Duplicates: ${baseName(l.root)}`;
+      return `${t("Duplicates")}: ${baseName(l.root)}`;
     case "folder":
       return knownNames[l.path.toLowerCase()] ?? baseName(l.path);
   }

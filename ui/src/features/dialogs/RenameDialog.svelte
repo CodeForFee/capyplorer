@@ -1,5 +1,6 @@
 <!-- Batch rename with a live preview. One undo step for the whole batch. -->
 <script lang="ts">
+  import { t } from "../../lib/i18n.svelte";
   import { ArrowRight } from "@lucide/svelte";
   import { api } from "../../lib/ipc/api";
   import type { Item, RenameRule } from "../../lib/ipc/types";
@@ -30,7 +31,7 @@
   async function apply() {
     try {
       await api.batchRename(dir, changed.map((r) => [r.from, r.to!] as [string, string]));
-      toast(`Renamed ${changed.length} items`, { kind: "ok" });
+      toast(t("Renamed {n} items", { n: changed.length }), { kind: "ok" });
       close();
       void activePane().refresh();
     } catch (e) {
@@ -39,21 +40,21 @@
   }
 </script>
 
-<h3>Rename {items.length} items</h3>
+<h3>{t("Rename {n} items", { n: items.length })}</h3>
 <div class="form">
-  <label>Find <input class="field" bind:value={rule.find} placeholder="text or pattern" /></label>
-  <label>Replace with <input class="field" bind:value={rule.replace} /></label>
-  <label class="wide">Name template <input class="field" bind:value={rule.template} placeholder={"{name}.{ext}   e.g.  Trip {n:3}.{ext}"} /></label>
+  <label>{t("Find")} <input class="field" bind:value={rule.find} placeholder={t("text or pattern")} /></label>
+  <label>{t("Replace with")} <input class="field" bind:value={rule.replace} /></label>
+  <label class="wide">{t("Name template")} <input class="field" bind:value={rule.template} placeholder={"{name}.{ext}   e.g.  Trip {n:3}.{ext}"} /></label>
   <label>Case
     <select class="field" bind:value={rule.case}>
-      <option value="keep">Keep</option><option value="lower">lowercase</option><option value="upper">UPPERCASE</option><option value="title">Title Case</option>
+      <option value="keep">{t("Keep")}</option><option value="lower">{t("lowercase")}</option><option value="upper">{t("UPPERCASE")}</option><option value="title">{t("Title Case")}</option>
     </select>
   </label>
-  <label>Number from <input class="field" type="number" bind:value={rule.start} /></label>
+  <label>{t("Number from")} <input class="field" type="number" bind:value={rule.start} /></label>
   <div class="checks wide">
-    <label><input type="checkbox" bind:checked={rule.regex} /> Regular expression</label>
-    <label><input type="checkbox" bind:checked={rule.caseSensitive} /> Match case</label>
-    <label><input type="checkbox" bind:checked={rule.includeExt} /> Include extension</label>
+    <label><input type="checkbox" bind:checked={rule.regex} /> {t("Regular expression")}</label>
+    <label><input type="checkbox" bind:checked={rule.caseSensitive} /> {t("Match case")}</label>
+    <label><input type="checkbox" bind:checked={rule.includeExt} /> {t("Include extension")}</label>
   </div>
 </div>
 
@@ -68,10 +69,10 @@
 </div>
 
 <div class="btns">
-  <span class="faint">{changed.length} will change{dupes.size ? ` · ${dupes.size} name clash(es)` : ""}</span>
+  <span class="faint">{t("{n} will change", { n: changed.length })}{dupes.size ? ` · ${t("{n} name clash(es)", { n: dupes.size })}` : ""}</span>
   <span class="grow"></span>
-  <button class="btn" onclick={close}>Cancel</button>
-  <button class="btn primary" disabled={!ok} onclick={apply}>Rename</button>
+  <button class="btn" onclick={close}>{t("Cancel")}</button>
+  <button class="btn primary" disabled={!ok} onclick={apply}>{t("Rename")}</button>
 </div>
 
 <style>

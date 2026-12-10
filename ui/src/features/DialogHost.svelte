@@ -1,5 +1,6 @@
 <!-- Renders stacked dialogs plus the promise-based confirm/prompt. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { fade, rise } from "../lib/motion/motion";
   import { closeDialog, setConfirm, setPrompt, ui } from "../lib/state/ui.svelte";
 
@@ -41,8 +42,8 @@
     <h3>{ask.title}</h3>
     {#if ask.body}<p class="muted">{ask.body}</p>{/if}
     <div class="btns">
-      <button class="btn" onclick={() => answer(false)}>Cancel</button>
-      <button class="btn {ask.danger ? 'danger' : 'primary'}" use:autofocus onclick={() => answer(true)}>{ask.ok ?? "OK"}</button>
+      <button class="btn" onclick={() => answer(false)}>{t("Cancel")}</button>
+      <button class="btn {ask.danger ? 'danger' : 'primary'}" use:autofocus onclick={() => answer(true)}>{ask.ok ?? t("OK")}</button>
     </div>
   </div>
 {/if}
@@ -53,8 +54,8 @@
     <h3>{input.title}</h3>
     <input class="field wide" bind:value={input.value} use:focusSel={input.selectStem} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") submit(input!.value.trim() || null); if (e.key === "Escape") submit(null); }} />
     <div class="btns">
-      <button class="btn" onclick={() => submit(null)}>Cancel</button>
-      <button class="btn primary" onclick={() => submit(input!.value.trim() || null)}>{input.ok ?? "OK"}</button>
+      <button class="btn" onclick={() => submit(null)}>{t("Cancel")}</button>
+      <button class="btn primary" onclick={() => submit(input!.value.trim() || null)}>{input.ok ?? t("OK")}</button>
     </div>
   </div>
 {/if}

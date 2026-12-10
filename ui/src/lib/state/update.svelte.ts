@@ -1,3 +1,4 @@
+import { t } from "../i18n.svelte";
 // In-app updates from GitHub Releases. The release workflow publishes a signed
 // installer plus latest.json; the updater verifies the signature before installing.
 
@@ -31,16 +32,16 @@ export async function checkForUpdates(silent = false) {
     pending = await check();
     if (!pending) {
       updater.state = "uptodate";
-      if (!silent) toast("You're on the latest version", { kind: "ok", ttl: 2500 });
+      if (!silent) toast(t("You're on the latest version"), { kind: "ok", ttl: 2500 });
       return;
     }
     updater.next = { version: pending.version, notes: pending.body ?? "", date: pending.date ?? null };
     updater.state = "available";
-    toast(`Capyplorer ${pending.version} is available`, { ttl: 12000, action: { label: "Update", run: () => void installUpdate() } });
+    toast(t("Capyplorer {v} is available", { v: pending.version }), { ttl: 12000, action: { label: t("Update"), run: () => void installUpdate() } });
   } catch (e) {
     updater.state = "error";
     updater.error = String(e);
-    if (!silent) toast(`Couldn't check for updates: ${e}`, { kind: "error" });
+    if (!silent) toast(`${t("Couldn't check for updates:")} ${e}`, { kind: "error" });
   }
 }
 
@@ -63,6 +64,6 @@ export async function installUpdate() {
   } catch (e) {
     updater.state = "error";
     updater.error = String(e);
-    toast(`Update failed: ${e}`, { kind: "error", ttl: 8000 });
+    toast(`${t("Update failed:")} ${e}`, { kind: "error", ttl: 8000 });
   }
 }

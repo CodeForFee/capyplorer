@@ -4,6 +4,7 @@
   release to convert. Release in the middle (or Esc) to cancel.
 -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { X } from "@lucide/svelte";
   import { quickConvert } from "../lib/actions.svelte";
   import { reducedMotion } from "../lib/motion/motion";
@@ -99,7 +100,7 @@
 
 {#if menu}
   <div class="veil" role="presentation"></div>
-  <div class="radial" class:still style:left="{cx}px" style:top="{cy}px" role="menu" aria-label="Convert to">
+  <div class="radial" class:still style:left="{cx}px" style:top="{cy}px" role="menu" aria-label={t("Convert to")}>
     <svg width={R * 2 + 24} height={R * 2 + 24} viewBox="{-R - 12} {-R - 12} {R * 2 + 24} {R * 2 + 24}">
       {#each menu.targets as t, i (t.id)}
         {@const [lx, ly] = polar(i * step, (R + r) / 2 + 2)}
@@ -114,10 +115,10 @@
     <div class="mid" class:hot={hot < 0}>
       {#if hot >= 0}
         <b>{menu.targets[hot].label}</b>
-        <small>{menu.paths.length} file{menu.paths.length === 1 ? "" : "s"}</small>
+        <small>{t(menu.paths.length === 1 ? "{n} file" : "{n} files", { n: menu.paths.length })}</small>
       {:else}
         <X size={16} />
-        <small>Cancel</small>
+        <small>{t("Cancel")}</small>
       {/if}
     </div>
   </div>

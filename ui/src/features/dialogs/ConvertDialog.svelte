@@ -1,5 +1,6 @@
 <!-- One dialog for every conversion; offers what makes sense for the selection. -->
 <script lang="ts">
+  import { t } from "../../lib/i18n.svelte";
   import { save } from "@tauri-apps/plugin-dialog";
   import { Download, FileImage, FileText, Film, Music } from "@lucide/svelte";
   import { api } from "../../lib/ipc/api";
@@ -30,7 +31,7 @@
 
   function convertImages() {
     close();
-    runTask(`Convert ${images.length} image(s) to ${format.toUpperCase()}`, () =>
+    runTask(t("Convert {n} image(s) to {f}", { n: images.length, f: format.toUpperCase() }), () =>
       api.convertImages(images.map((i) => i.path), { format, quality, maxWidth: maxW || undefined, maxHeight: maxH || undefined }),
     );
   }
@@ -39,7 +40,7 @@
     const out = await save({ defaultPath: join(dir, "Images.pdf"), filters: [{ name: "PDF", extensions: ["pdf"] }] });
     if (!out) return;
     close();
-    runTask("Images → PDF", () => api.imagesToPdf(images.map((i) => i.path), out));
+    runTask(t("Images → PDF"), () => api.imagesToPdf(images.map((i) => i.path), out));
   }
 
   // media
@@ -51,30 +52,30 @@
     if (media.length) api.ffmpegStatus().then((s) => (ff = s));
   });
   const presets: { id: MediaPreset; label: string; audio?: boolean }[] = [
-    { id: "mp4", label: "MP4 (H.264) — plays everywhere" },
-    { id: "compressVideo", label: "Smaller MP4 (compress)" },
+    { id: "mp4", label: t("MP4 (H.264) — plays everywhere") },
+    { id: "compressVideo", label: t("Smaller MP4 (compress)") },
     { id: "webm", label: "WebM (VP9)" },
-    { id: "gif", label: "Animated GIF" },
-    { id: "mp3", label: "MP3 audio", audio: true },
-    { id: "m4a", label: "M4A / AAC audio", audio: true },
-    { id: "flac", label: "FLAC (lossless)", audio: true },
+    { id: "gif", label: t("Animated GIF") },
+    { id: "mp3", label: t("MP3 audio"), audio: true },
+    { id: "m4a", label: t("M4A / AAC audio"), audio: true },
+    { id: "flac", label: t("FLAC (lossless)"), audio: true },
     { id: "wav", label: "WAV", audio: true },
   ];
 
   async function installFfmpeg() {
     if (!ff) return;
     const ok = await confirm({
-      title: "Download FFmpeg?",
-      body: `Video and audio conversion uses FFmpeg (free, open source). About ${ff.sizeMb} MB will be downloaded from ${ff.source}:\n${ff.url}\nThe download is checked against its published SHA-256 before anything is installed.`,
-      ok: "Download",
+      title: t("Download FFmpeg?"),
+      body: t("Video and audio conversion uses FFmpeg (free, open source). About {mb} MB will be downloaded from {src}:\n{url}\nThe download is checked against its published SHA-256 before anything is installed.", { mb: ff.sizeMb, src: ff.source, url: ff.url }),
+      ok: t("Download"),
     });
     if (!ok) return;
-    runTask("Install FFmpeg", () => api.ffmpegInstall(), () => api.ffmpegStatus().then((s) => (ff = s)));
+    runTask(t("Install FFmpeg"), () => api.ffmpegInstall(), () => api.ffmpegStatus().then((s) => (ff = s)));
   }
 
   function convertMedia() {
     close();
-    runTask(`Convert ${media.length} file(s) → ${preset}`, () => api.mediaConvert(media.map((i) => i.path), preset, { start: start || undefined, end: end || undefined }));
+    runTask(t("Convert {n} file(s) → {f}", { n: media.length, f: preset }), () => api.mediaConvert(media.map((i) => i.path), preset, { start: start || undefined, end: end || undefined }));
   }
 
   // pdf
@@ -82,15 +83,15 @@
     const out = await save({ defaultPath: join(dir, "Merged.pdf"), filters: [{ name: "PDF", extensions: ["pdf"] }] });
     if (!out) return;
     close();
-    runTask(`Merge ${pdfs.length} PDFs`, () => api.pdfMerge(pdfs.map((i) => i.path), out));
+    runTask(t("Merge {n} PDFs", { n: pdfs.length }), () => api.pdfMerge(pdfs.map((i) => i.path), out));
   }
   function splitPdfs() {
     close();
-    for (const p of pdfs) runTask(`Split ${p.name}`, () => api.pdfSplit(p.path));
+    for (const p of pdfs) runTask(t("Split {name}", { name: p.name }), () => api.pdfSplit(p.path));
   }
 </script>
 
-<h3>Convert</h3>
+<h3>{t("Convert")}</h3>
 <div class="tabs">
   {#if images.length}<button class:on={tab === "image"} onclick={() => (tab = "image")}><FileImage size={14} /> Images ({images.length})</button>{/if}
   {#if media.length}<button class:on={tab === "media"} onclick={() => (tab = "media")}><Film size={14} /> Video & audio ({media.length})</button>{/if}
@@ -98,7 +99,7 @@
 </div>
 
 {#if !images.length && !media.length && !pdfs.length}
-  <p class="muted">Nothing here can be converted. Images, video, audio and PDF are supported; use Compress for any file.</p>
+  <p class="muted">{t("Nothing here can be converted. Images, video, audio and PDF are supported; use Compress for any file.")}</p>
 {:else if tab === "image"}
   <div class="formats">
     {#each ["webp", "avif", "jpeg", "png", "ico", "bmp", "tiff", "gif"] as f}
@@ -106,15 +107,15 @@
     {/each}
   </div>
   <div class="grid">
-    <label>Quality <input type="range" min="10" max="100" bind:value={quality} disabled={!lossy} /> <span class="mono">{lossy ? quality : "lossless"}</span></label>
-    <label>Max width <input class="field" type="number" placeholder="any" bind:value={maxW} /></label>
-    <label>Max height <input class="field" type="number" placeholder="any" bind:value={maxH} /></label>
+    <label>{t("Quality")} <input type="range" min="10" max="100" bind:value={quality} disabled={!lossy} /> <span class="mono">{lossy ? quality : t("lossless")}</span></label>
+    <label>{t("Max width")} <input class="field" type="number" placeholder={t("any")} bind:value={maxW} /></label>
+    <label>{t("Max height")} <input class="field" type="number" placeholder={t("any")} bind:value={maxH} /></label>
   </div>
-  <p class="faint small">Saved next to the originals; nothing is overwritten. Photos are auto-rotated and location/EXIF data is removed. HEIC and camera RAW are read with Windows' own codecs.</p>
+  <p class="faint small">{t("Saved next to the originals; nothing is overwritten. Photos are auto-rotated and location/EXIF data is removed. HEIC and camera RAW are read with Windows' own codecs.")}</p>
   <div class="btns">
-    <button class="btn" onclick={imagesToPdf}>Combine into one PDF…</button>
+    <button class="btn" onclick={imagesToPdf}>{t("Combine into one PDF…")}</button>
     <span class="grow"></span>
-    <button class="btn" onclick={close}>Cancel</button>
+    <button class="btn" onclick={close}>{t("Cancel")}</button>
     <button class="btn primary" onclick={convertImages}>Convert {images.length}</button>
   </div>
 {:else if tab === "media"}
@@ -122,10 +123,10 @@
     <div class="need glass">
       <Music size={18} />
       <div>
-        <b>FFmpeg is needed for video and audio</b>
-        <p class="faint small">Kept out of the installer so Capyplorer stays small. One-time download, about {ff.sizeMb} MB.</p>
+        <b>{t("FFmpeg is needed for video and audio")}</b>
+        <p class="faint small">{t("Kept out of the installer so Capyplorer stays small. One-time download, about {mb} MB.", { mb: ff.sizeMb })}</p>
       </div>
-      <button class="btn primary" onclick={installFfmpeg}><Download size={14} /> Get FFmpeg</button>
+      <button class="btn primary" onclick={installFfmpeg}><Download size={14} /> {t("Get FFmpeg")}</button>
     </div>
   {/if}
   <div class="presets">
@@ -134,20 +135,20 @@
     {/each}
   </div>
   <div class="grid">
-    <label>Start (s) <input class="field" type="number" min="0" step="0.1" placeholder="0" bind:value={start} /></label>
-    <label>End (s) <input class="field" type="number" min="0" step="0.1" placeholder="end" bind:value={end} /></label>
+    <label>{t("Start (s)")} <input class="field" type="number" min="0" step="0.1" placeholder="0" bind:value={start} /></label>
+    <label>{t("End (s)")} <input class="field" type="number" min="0" step="0.1" placeholder={t("end")} bind:value={end} /></label>
   </div>
   <div class="btns">
     <span class="grow"></span>
-    <button class="btn" onclick={close}>Cancel</button>
-    <button class="btn primary" disabled={!ff?.installed} onclick={convertMedia}>Convert {media.length}</button>
+    <button class="btn" onclick={close}>{t("Cancel")}</button>
+    <button class="btn primary" disabled={!ff?.installed} onclick={convertMedia}>{t("Convert {n}", { n: media.length })}</button>
   </div>
 {:else}
-  <p class="muted">Merge keeps the order you selected. Split writes one PDF per page next to the original.</p>
+  <p class="muted">{t("Merge keeps the order you selected. Split writes one PDF per page next to the original.")}</p>
   <div class="btns">
     <span class="grow"></span>
-    <button class="btn" onclick={splitPdfs}>Split into pages</button>
-    <button class="btn primary" disabled={pdfs.length < 2} onclick={mergePdfs}>Merge {pdfs.length} PDFs…</button>
+    <button class="btn" onclick={splitPdfs}>{t("Split into pages")}</button>
+    <button class="btn primary" disabled={pdfs.length < 2} onclick={mergePdfs}>{t("Merge {n} PDFs…", { n: pdfs.length })}</button>
   </div>
 {/if}
 

@@ -1,3 +1,4 @@
+import { locale, t } from "./i18n.svelte";
 const units = ["B", "KB", "MB", "GB", "TB"];
 
 export function size(n: number): string {
@@ -11,24 +12,36 @@ export function size(n: number): string {
   return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
 }
 
-const dateFmt = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric" });
-const timeFmt = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
-const rel = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+// Formatters follow the app language; rebuilt when it changes.
+let fmtLocale = "";
+let dateFmt: Intl.DateTimeFormat;
+let timeFmt: Intl.DateTimeFormat;
+let rel: Intl.RelativeTimeFormat;
+function fmts() {
+  const l = locale();
+  if (l !== fmtLocale) {
+    fmtLocale = l;
+    dateFmt = new Intl.DateTimeFormat(l, { year: "numeric", month: "short", day: "numeric" });
+    timeFmt = new Intl.DateTimeFormat(l, { hour: "2-digit", minute: "2-digit" });
+    rel = new Intl.RelativeTimeFormat(l, { numeric: "auto" });
+  }
+}
 
 /** "Today 14:02", "Yesterday 09:10", "3 Mar 2024". */
 export function date(ms: number): string {
   if (!ms) return "";
+  fmts();
   const d = new Date(ms);
   const now = new Date();
   const days = Math.floor((startOfDay(now) - startOfDay(d)) / 86_400_000);
   if (days === 0) return `${cap(rel.format(0, "day"))} ${timeFmt.format(d)}`;
   if (days === 1) return `${cap(rel.format(-1, "day"))} ${timeFmt.format(d)}`;
-  if (days > 1 && days < 7) return `${d.toLocaleDateString(undefined, { weekday: "long" })} ${timeFmt.format(d)}`;
+  if (days > 1 && days < 7) return `${d.toLocaleDateString(fmtLocale, { weekday: "long" })} ${timeFmt.format(d)}`;
   return dateFmt.format(d);
 }
 
 export function dateFull(ms: number): string {
-  return ms ? new Date(ms).toLocaleString() : "";
+  return ms ? new Date(ms).toLocaleString(locale()) : "";
 }
 
 function startOfDay(d: Date) {
@@ -43,9 +56,9 @@ export function speed(bps: number): string {
 export function eta(remainingBytes: number, bps: number): string {
   if (bps <= 0 || remainingBytes <= 0) return "";
   const s = Math.round(remainingBytes / bps);
-  if (s < 60) return `${s}s left`;
-  if (s < 3600) return `${Math.round(s / 60)} min left`;
-  return `${(s / 3600).toFixed(1)} h left`;
+  if (s < 60) return t("{n}s left", { n: s });
+  if (s < 3600) return t("{n} min left", { n: Math.round(s / 60) });
+  return t("{n} h left", { n: (s / 3600).toFixed(1) });
 }
 
 export function plural(n: number, word: string): string {
@@ -68,7 +81,7 @@ const kindLabels: Record<string, string> = {
 
 export function kindLabel(kind: string, name: string): string {
   const ext = extOf(name);
-  return kindLabels[kind] ?? (ext ? `${ext.toUpperCase()} file` : "File");
+  return kindLabels[kind] ? t(kindLabels[kind]) : ext ? t("{ext} file", { ext: ext.toUpperCase() }) : t("File");
 }
 
 export function extOf(name: string): string {

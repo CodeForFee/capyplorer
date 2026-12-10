@@ -1,5 +1,6 @@
 <!-- Recycle Bin: restore or permanently delete. -->
 <script lang="ts">
+  import { t } from "../../lib/i18n.svelte";
   import { RotateCcw, Trash2 } from "@lucide/svelte";
   import { date } from "../../lib/format";
   import { api } from "../../lib/ipc/api";
@@ -25,7 +26,7 @@
   async function restore() {
     const ids = targets();
     if (!ids.length) return;
-    await api.trashRestore(ids).then(() => toast(`Restored ${ids.length} item(s)`, { kind: "ok" })).catch(errorToast);
+    await api.trashRestore(ids).then(() => toast(t("Restored {n} item(s)", { n: ids.length }), { kind: "ok" })).catch(errorToast);
     selected = new Set();
     void load();
   }
@@ -33,7 +34,7 @@
   async function purge(all = false) {
     const ids = all ? items.map((i) => i.id) : targets();
     if (!ids.length) return;
-    const ok = await confirm({ title: all ? "Empty the Recycle Bin?" : `Permanently delete ${ids.length} item(s)?`, body: "This cannot be undone.", ok: "Delete permanently", danger: true });
+    const ok = await confirm({ title: all ? t("Empty the Recycle Bin?") : t("Permanently delete {n} item(s)?", { n: ids.length }), body: t("This cannot be undone."), ok: t("Delete permanently"), danger: true });
     if (!ok) return;
     await api.trashPurge(ids).catch(errorToast);
     selected = new Set();
@@ -50,13 +51,13 @@
 
 <div class="trash" style="view-transition-name: pane-content">
   <div class="bar">
-    <button class="btn" disabled={!selected.size} onclick={restore}><RotateCcw size={14} /> Restore</button>
-    <button class="btn" disabled={!selected.size} onclick={() => purge()}><Trash2 size={14} /> Delete permanently</button>
+    <button class="btn" disabled={!selected.size} onclick={restore}><RotateCcw size={14} /> {t("Restore")}</button>
+    <button class="btn" disabled={!selected.size} onclick={() => purge()}><Trash2 size={14} /> {t("Delete permanently")}</button>
     <span class="spacer"></span>
-    <button class="btn danger" disabled={!items.length} onclick={() => purge(true)}>Empty Recycle Bin</button>
+    <button class="btn danger" disabled={!items.length} onclick={() => purge(true)}>{t("Empty Recycle Bin")}</button>
   </div>
   {#if !loading && !items.length}
-    <div class="empty faint">The Recycle Bin is empty</div>
+    <div class="empty faint">{t("The Recycle Bin is empty")}</div>
   {/if}
   <div class="rows">
     {#each items as it (it.id)}

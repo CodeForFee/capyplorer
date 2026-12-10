@@ -1,5 +1,6 @@
 <!-- Details list or thumbnail grid for a folder or search results. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { ArrowDown, ArrowUp, CloudOff, Link2 } from "@lucide/svelte";
   import { backgroundMenu, commitRename, convertTargets, itemMenu, openItem } from "../lib/actions.svelte";
   import { date, kindLabel, size } from "../lib/format";
@@ -162,18 +163,18 @@
     <div class="header" class:search={isSearch}>
       {#each columns as c (c.key)}
         <button class="col {c.cls}" class:sorted={pane.sortKey === c.key} onclick={() => pane.setSort(c.key)}>
-          {c.label}
+          {t(c.label)}
           {#if pane.sortKey === c.key && (pane.userSorted || !isSearch)}
             {#if pane.sortDir === 1}<ArrowUp size={12} />{:else}<ArrowDown size={12} />{/if}
           {/if}
         </button>
         {#if c.key === "name" && isSearch}
-          <button class="col c-path" class:sorted={pane.sortKey === "path"} onclick={() => pane.setSort("path")}>Folder</button>
+          <button class="col c-path" class:sorted={pane.sortKey === "path"} onclick={() => pane.setSort("path")}>{t("Folder")}</button>
         {/if}
       {/each}
       {#if pane.folder && pane.visible.some((i) => i.isDir)}
-        <button class="calc" disabled={pane.sizing} title="Measure the size of every folder here" onclick={() => pane.calcFolderSizes()}>
-          {pane.sizing ? "Measuring…" : "Folder sizes"}
+        <button class="calc" disabled={pane.sizing} title={t("Measure the size of every folder here")} onclick={() => pane.calcFolderSizes()}>
+          {pane.sizing ? t("Measuring…") : t("Folder sizes")}
         </button>
       {/if}
     </div>

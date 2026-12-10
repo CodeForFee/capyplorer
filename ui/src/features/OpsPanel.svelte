@@ -1,5 +1,6 @@
 <!-- Transfers and background tasks: progress, speed, ETA, pause/cancel; plus conflict prompts. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { ArrowRight, Pause, Play, X } from "@lucide/svelte";
   import { eta, size, speed, date } from "../lib/format";
   import { api } from "../lib/ipc/api";
@@ -26,25 +27,25 @@
 {#if ui.opsOpen && (jobs.list.length || jobs.tasks.some((t) => !t.quiet))}
   <div class="ops glass-float" transition:slideRight>
     <div class="head">
-      <b>Activity</b>
-      <button class="btn ghost icon-btn" aria-label="Hide" onclick={() => (ui.opsOpen = false)}><X size={14} /></button>
+      <b>{t("Activity")}</b>
+      <button class="btn ghost icon-btn" aria-label={t("Hide")} onclick={() => (ui.opsOpen = false)}><X size={14} /></button>
     </div>
     {#each jobs.list as j (j.id)}
       {@const pct = j.bytesTotal ? j.bytesDone / j.bytesTotal : j.filesTotal ? j.filesDone / j.filesTotal : 0}
       <div class="job" animate:flip={{ duration: 220 }}>
         <div class="line">
           <span class="ellipsis">
-            {#if j.state === "done"}Done{:else if j.state === "failed"}Finished with errors{:else if j.state === "cancelled"}Cancelled{:else if j.state === "paused"}Paused{:else if j.state === "queued"}Waiting{:else}{verbs[j.kind]}{/if}
-            {j.filesTotal.toLocaleString()} item{j.filesTotal === 1 ? "" : "s"}
+            {#if j.state === "done"}{t("Done")}{:else if j.state === "failed"}{t("Finished with errors")}{:else if j.state === "cancelled"}{t("Cancelled")}{:else if j.state === "paused"}{t("Paused")}{:else if j.state === "queued"}{t("Waiting")}{:else}{t(verbs[j.kind])}{/if}
+            {t(j.filesTotal === 1 ? "{n} item" : "{n} items", { n: j.filesTotal })}
             {#if j.dest}<ArrowRight size={11} /> {baseName(j.dest)}{/if}
           </span>
           {#if !isFinal(j.state)}
             {#if j.kind === "copy" || j.kind === "move"}
-              <button class="btn ghost icon-btn" aria-label="Pause" onclick={() => api.pause(j.id, j.state !== "paused")}>
+              <button class="btn ghost icon-btn" aria-label={t("Pause")} onclick={() => api.pause(j.id, j.state !== "paused")}>
                 {#if j.state === "paused"}<Play size={13} />{:else}<Pause size={13} />{/if}
               </button>
             {/if}
-            <button class="btn ghost icon-btn" aria-label="Cancel" onclick={() => api.cancelJob(j.id)}><X size={13} /></button>
+            <button class="btn ghost icon-btn" aria-label={t("Cancel")} onclick={() => api.cancelJob(j.id)}><X size={13} /></button>
           {/if}
         </div>
         <div class="progress" class:indeterminate={j.state === "running" && !j.bytesTotal && !j.filesDone}><i style:width="{pct * 100}%"></i></div>
@@ -56,14 +57,14 @@
         {#if j.errors.length}<div class="err ellipsis" title={j.errors.join("\n")}>{j.errors[0]}</div>{/if}
       </div>
     {/each}
-    {#each jobs.tasks.filter((t) => !t.quiet) as t (t.id)}
-      {@const p = t.progress}
+    {#each jobs.tasks.filter((tk) => !tk.quiet) as tk (tk.id)}
+      {@const p = tk.progress}
       <div class="job" animate:flip={{ duration: 220 }}>
         <div class="line">
-          <span class="ellipsis">{t.state === "done" ? "Done: " : t.state === "failed" ? "Failed: " : ""}{t.label}</span>
-          {#if t.state === "running"}<button class="btn ghost icon-btn" aria-label="Cancel" onclick={() => api.cancelTask(t.id)}><X size={13} /></button>{/if}
+          <span class="ellipsis">{tk.state === "done" ? `${t("Done")}: ` : tk.state === "failed" ? `${t("Failed")}: ` : ""}{tk.label}</span>
+          {#if tk.state === "running"}<button class="btn ghost icon-btn" aria-label={t("Cancel")} onclick={() => api.cancelTask(tk.id)}><X size={13} /></button>{/if}
         </div>
-        <div class="progress" class:indeterminate={t.state === "running" && !p?.total}><i style:width="{p?.total ? (p.done / p.total) * 100 : t.state === 'done' ? 100 : 0}%"></i></div>
+        <div class="progress" class:indeterminate={tk.state === "running" && !p?.total}><i style:width="{p?.total ? (p.done / p.total) * 100 : tk.state === 'done' ? 100 : 0}%"></i></div>
         {#if p?.message}<div class="sub faint ellipsis">{p.message}</div>{/if}
       </div>
     {/each}
@@ -72,19 +73,19 @@
 
 {#if conflict}
   <div class="scrim" role="presentation"></div>
-  <div class="conflict glass-float" transition:rise role="alertdialog" aria-label="File conflict">
-    <h3>“{baseName(conflict.dst)}” already exists</h3>
+  <div class="conflict glass-float" transition:rise role="alertdialog" aria-label={t("File conflict")}>
+    <h3>{t("“{name}” already exists", { name: baseName(conflict.dst) })}</h3>
     <div class="cmp">
-      <div><span class="faint">Incoming</span><b class="mono">{size(conflict.srcSize)}</b><span class="muted">{date(conflict.srcModified)}</span>{#if conflict.srcModified > conflict.dstModified}<i class="newer">newer</i>{/if}</div>
-      <div><span class="faint">Existing</span><b class="mono">{size(conflict.dstSize)}</b><span class="muted">{date(conflict.dstModified)}</span>{#if conflict.dstModified > conflict.srcModified}<i class="newer">newer</i>{/if}</div>
+      <div><span class="faint">{t("Incoming")}</span><b class="mono">{size(conflict.srcSize)}</b><span class="muted">{date(conflict.srcModified)}</span>{#if conflict.srcModified > conflict.dstModified}<i class="newer">{t("newer")}</i>{/if}</div>
+      <div><span class="faint">{t("Existing")}</span><b class="mono">{size(conflict.dstSize)}</b><span class="muted">{date(conflict.dstModified)}</span>{#if conflict.dstModified > conflict.srcModified}<i class="newer">{t("newer")}</i>{/if}</div>
     </div>
-    <label class="all"><input type="checkbox" bind:checked={applyAll} /> Do this for all conflicts in this transfer</label>
+    <label class="all"><input type="checkbox" bind:checked={applyAll} /> {t("Do this for all conflicts in this transfer")}</label>
     <div class="btns">
-      <button class="btn" onclick={() => resolve("cancel")}>Cancel transfer</button>
+      <button class="btn" onclick={() => resolve("cancel")}>{t("Cancel transfer")}</button>
       <span class="grow"></span>
-      <button class="btn" onclick={() => resolve("skip")}>Skip</button>
-      <button class="btn" onclick={() => resolve("keepBoth")}>Keep both</button>
-      <button class="btn primary" onclick={() => resolve("replace")}>Replace</button>
+      <button class="btn" onclick={() => resolve("skip")}>{t("Skip")}</button>
+      <button class="btn" onclick={() => resolve("keepBoth")}>{t("Keep both")}</button>
+      <button class="btn primary" onclick={() => resolve("replace")}>{t("Replace")}</button>
     </div>
   </div>
 {/if}

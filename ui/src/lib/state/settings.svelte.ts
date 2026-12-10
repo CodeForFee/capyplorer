@@ -18,6 +18,7 @@ export interface Settings {
   verifyCopies: boolean;
   sidebarWidth: number;
   autoUpdate: boolean;
+  language: "system" | "en" | "vi";
 }
 
 const defaults: Settings = {
@@ -37,6 +38,7 @@ const defaults: Settings = {
   verifyCopies: false,
   sidebarWidth: 232,
   autoUpdate: true,
+  language: "system",
 };
 
 export const settings = $state<Settings>({ ...defaults });

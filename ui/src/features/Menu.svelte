@@ -1,5 +1,6 @@
 <!-- Glass context menu with submenus and keyboard support. Instant: no shell extensions involved. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { ChevronRight } from "@lucide/svelte";
   import Self from "./Menu.svelte";
   import { pop } from "../lib/motion/motion";
@@ -74,7 +75,7 @@
         <span class="ic">
           {#if it.img}<img src={it.img} alt="" width="16" height="16" />{:else if it.icon}<it.icon size={15} />{/if}
         </span>
-        <span class="lbl">{it.label}</span>
+        <span class="lbl">{t(it.label ?? "")}</span>
         {#if it.keys}<span class="keys">{it.keys}</span>{/if}
         {#if it.submenu}<ChevronRight size={14} class="faint" />{/if}
       </button>

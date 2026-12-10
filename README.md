@@ -68,6 +68,7 @@ Capyplorer is built the other way around. **The interface never waits on the dis
 
 **Comfort**
 - Light, dark and auto themes, Windows accent color, Mica backdrop
+- English and Vietnamese interface (Settings → Language), switches instantly
 - Lives in the tray, so it opens instantly
 - Optional: open all folders (and `Win+E`) in Capyplorer, per user and fully reversible
 - Signed automatic updates from GitHub Releases

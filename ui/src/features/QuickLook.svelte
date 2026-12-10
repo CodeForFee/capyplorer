@@ -1,5 +1,6 @@
 <!-- Space: preview the focused file over the window; arrows move through the folder. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { ExternalLink, FolderOpen, PackageOpen, X } from "@lucide/svelte";
   import { api } from "../lib/ipc/api";
   import { fade, zoom } from "../lib/motion/motion";
@@ -48,13 +49,13 @@
     <div class="bar">
       <span class="title ellipsis">{item.name}</span>
       {#if item.kind === "archive"}
-        <button class="btn ghost" onclick={() => { ui.quickLook = false; runTask(`Extract ${item.name}`, () => api.extract(item.path)); }}><PackageOpen size={14} /> Extract</button>
+        <button class="btn ghost" onclick={() => { ui.quickLook = false; runTask(`Extract ${item.name}`, () => api.extract(item.path)); }}><PackageOpen size={14} /> {t("Extract")}</button>
       {/if}
       {#if !pane.folder}
-        <button class="btn ghost" onclick={() => { ui.quickLook = false; const d = parent(item.path); if (d) pane.navigate(d, "push", item.path); }}><FolderOpen size={14} /> Show in folder</button>
+        <button class="btn ghost" onclick={() => { ui.quickLook = false; const d = parent(item.path); if (d) pane.navigate(d, "push", item.path); }}><FolderOpen size={14} /> {t("Show in folder")}</button>
       {/if}
-      <button class="btn ghost" onclick={() => api.open(item.path)}><ExternalLink size={14} /> Open</button>
-      <button class="btn ghost icon-btn" aria-label="Close" onclick={() => (ui.quickLook = false)}><X size={15} /></button>
+      <button class="btn ghost" onclick={() => api.open(item.path)}><ExternalLink size={14} /> {t("Open")}</button>
+      <button class="btn ghost icon-btn" aria-label={t("Close")} onclick={() => (ui.quickLook = false)}><X size={15} /></button>
     </div>
     <div class="body">
       {#key item.path}<Preview {item} />{/key}

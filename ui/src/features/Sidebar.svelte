@@ -1,5 +1,6 @@
 <!-- Places: home, known folders, pinned, drives, tools. Everything is a drop target. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { ChartPie, CopyCheck, House, Settings, Trash } from "@lucide/svelte";
   import { bookmarksVersion, byId, placeMenu } from "../lib/actions.svelte";
   import { size } from "../lib/format";
@@ -81,17 +82,17 @@
 <nav class="sidebar" style:width="{settings.sidebarWidth}px" onpointerup={pinUp}>
   <div class="scroll" bind:this={scrollEl}>
     <i class="glide" class:show={glide.h > 0} style:transform="translateY({glide.y}px)" style:height="{glide.h}px"></i>
-    <button class="item" class:on={pane.location === HOME} onclick={() => go(HOME)}><House size={16} /> Home</button>
+    <button class="item" class:on={pane.location === HOME} onclick={() => go(HOME)}><House size={16} /> {t("Home")}</button>
 
-    <div class="group">Quick access</div>
+    <div class="group">{t("Quick access")}</div>
     {#each ui.known.filter((k) => k.id !== "home") as k (k.id)}
       <button class="item" class:on={isHere(k.path)} class:drop={ui.dropTarget === k.path} data-drop={k.path} onclick={(e) => go(k.path, e)} onauxclick={(e) => go(k.path, e)} oncontextmenu={(e) => menu(e, k.path)}>
-        <FileIcon item={{ path: k.path, kind: "folder", isDir: true, offline: false }} size={16} />{labels[k.id]}
+        <FileIcon item={{ path: k.path, kind: "folder", isDir: true, offline: false }} size={16} />{t(labels[k.id])}
       </button>
     {/each}
 
     {#if pins.length}
-      <div class="group">Pinned</div>
+      <div class="group">{t("Pinned")}</div>
       {#each pins as b, i (b.path)}
         <button
           class="item"
@@ -110,7 +111,7 @@
       {/each}
     {/if}
 
-    <div class="group">Drives</div>
+    <div class="group">{t("Drives")}</div>
     {#each ui.drives as d (d.path)}
       <button class="item" class:on={pane.folder ? isUnder(pane.folder + "\\", d.path) || isHere(d.path) : false} class:drop={ui.dropTarget === d.path} data-drop={d.path} onclick={(e) => go(d.path, e)} oncontextmenu={(e) => menu(e, d.path)} title="{size(d.free)} free of {size(d.total)}">
         <FileIcon item={{ path: d.path, kind: "folder", isDir: true, offline: false }} size={16} />
@@ -120,12 +121,12 @@
     {/each}
 
 
-    <div class="group">Tools</div>
-    <button class="item" disabled={!pane.folder} onclick={() => byId.usage.run()}><ChartPie size={16} /> Disk space</button>
-    <button class="item" disabled={!pane.folder} onclick={() => byId.dupes.run()}><CopyCheck size={16} /> Duplicates</button>
-    <button class="item" class:on={pane.location === TRASH} onclick={() => go(TRASH)}><Trash size={16} /> Recycle Bin</button>
+    <div class="group">{t("Tools")}</div>
+    <button class="item" disabled={!pane.folder} onclick={() => byId.usage.run()}><ChartPie size={16} /> {t("Disk space")}</button>
+    <button class="item" disabled={!pane.folder} onclick={() => byId.dupes.run()}><CopyCheck size={16} /> {t("Duplicates")}</button>
+    <button class="item" class:on={pane.location === TRASH} onclick={() => go(TRASH)}><Trash size={16} /> {t("Recycle Bin")}</button>
   </div>
-  <button class="item settings" onclick={() => byId.settings.run()}><Settings size={16} /> Settings</button>
+  <button class="item settings" onclick={() => byId.settings.run()}><Settings size={16} /> {t("Settings")}</button>
   <div class="grip" onpointerdown={resize} role="separator" aria-orientation="vertical"></div>
 </nav>
 

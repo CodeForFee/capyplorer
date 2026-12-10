@@ -1,5 +1,6 @@
 <!-- One pane: the right view for its location, empty/error states, status bar, preview pane. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { FolderX, Loader, SearchX, Zap } from "@lucide/svelte";
   import { size } from "../lib/format";
   import { slideRight } from "../lib/motion/motion";
@@ -49,9 +50,9 @@
         {:else if pane.error}
           <div class="state">
             <FolderX size={44} strokeWidth={1.3} />
-            <b>Can't open this location</b>
+            <b>{t("Can't open this location")}</b>
             <span class="faint">{pane.error}</span>
-            <button class="btn" onclick={() => pane.refresh()}>Try again</button>
+            <button class="btn" onclick={() => pane.refresh()}>{t("Try again")}</button>
           </div>
         {:else}
           {#if l.kind === "search" && pane.searchInfo?.error}
@@ -59,9 +60,9 @@
           {/if}
           {#if l.kind === "search" && indexing}
             <div class="banner">
-              <Loader size={14} class="spin" /> Indexing {ui.index?.building ?? ""}… results may be incomplete.
+              <Loader size={14} class="spin" /> {t("Indexing {drive}… results may be incomplete.", { drive: ui.index?.building ?? "" })}
               {#if ui.index && !ui.index.serviceAvailable}
-                <button class="btn ghost" onclick={speedUp}><Zap size={13} /> Make indexing instant (one-time admin)</button>
+                <button class="btn ghost" onclick={speedUp}><Zap size={13} /> {t("Make indexing instant (one-time admin)")}</button>
               {/if}
             </div>
           {/if}
@@ -69,9 +70,9 @@
           {#if !pane.loading && !pane.visible.length}
             <div class="state overlay">
               {#if l.kind === "search"}
-                <SearchX size={40} strokeWidth={1.3} /><b>No matches</b><span class="faint">Try fewer words, or <kbd>*.ext</kbd>, <kbd>size:&gt;10mb</kbd>, <kbd>dm:week</kbd></span>
+                <SearchX size={40} strokeWidth={1.3} /><b>{t("No matches")}</b><span class="faint">{t("Try fewer words, or")} <kbd>*.ext</kbd>, <kbd>size:&gt;10mb</kbd>, <kbd>dm:week</kbd></span>
               {:else}
-                <span class="faint">This folder is empty</span>
+                <span class="faint">{t("This folder is empty")}</span>
               {/if}
             </div>
           {/if}
@@ -88,13 +89,13 @@
   <footer class="status">
     {#if pane.loading}<Loader size={12} class="spin" />{/if}
     {#if l.kind === "folder" || l.kind === "search"}
-      <span>{pane.visible.length.toLocaleString()} items</span>
-      {#if sel.length}<span class="muted">· {sel.length.toLocaleString()} selected{selBytes ? ` · ${size(selBytes)}` : ""}</span>{/if}
-      {#if pane.searchInfo}<span class="faint">· {pane.searchInfo.total.toLocaleString()} matches in {pane.searchInfo.ms.toFixed(1)} ms</span>{/if}
+      <span>{t("{n} items", { n: pane.visible.length })}</span>
+      {#if sel.length}<span class="muted">· {t("{n} selected", { n: sel.length })}{selBytes ? ` · ${size(selBytes)}` : ""}</span>{/if}
+      {#if pane.searchInfo}<span class="faint">· {t("{n} matches in {ms} ms", { n: pane.searchInfo.total, ms: pane.searchInfo.ms.toFixed(1) })}</span>{/if}
     {/if}
     <span class="grow"></span>
     {#if ui.index}
-      <span class="faint" title="Search index: {ui.index.source}">{ui.index.files.toLocaleString()} files indexed</span>
+      <span class="faint" title={t("Search index: {src}", { src: ui.index.source })}>{t("{n} files indexed", { n: ui.index.files })}</span>
     {/if}
   </footer>
 </section>

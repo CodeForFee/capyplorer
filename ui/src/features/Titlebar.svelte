@@ -1,5 +1,6 @@
 <!-- Tabs live in the title bar (browser-style); the empty area drags the window. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { Copy, Minus, Plus, Square, X } from "@lucide/svelte";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { api } from "../lib/ipc/api";
@@ -51,8 +52,8 @@
     <img src="/icon.svg" alt="" width="18" height="18" />
   </div>
   <div class="tabs" data-tauri-drag-region>
-    {#each tabs.list as t, i (t.id)}
-      {@const p = t.pane}
+    {#each tabs.list as tab, i (tab.id)}
+      {@const p = tab.pane}
       <div
         class="tab"
         class:active={i === tabs.active}
@@ -68,18 +69,18 @@
         title={p.location}
       >
         {#if p.folder}<FileIcon item={{ path: p.folder, kind: "folder", isDir: true, offline: false }} size={16} />{/if}
-        <span class="ellipsis">{title(p.location)}{t.panes.length > 1 ? ` | ${title(t.panes[1 - t.active].location)}` : ""}</span>
-        <button class="x" aria-label="Close tab" onpointerdown={(e) => e.stopPropagation()} onclick={() => closeTab(i)}><X size={12} /></button>
+        <span class="ellipsis">{title(p.location)}{tab.panes.length > 1 ? ` | ${title(tab.panes[1 - tab.active].location)}` : ""}</span>
+        <button class="x" aria-label={t("Close tab")} onpointerdown={(e) => e.stopPropagation()} onclick={() => closeTab(i)}><X size={12} /></button>
       </div>
     {/each}
-    <button class="newtab" aria-label="New tab" onclick={() => newTab()}><Plus size={15} /></button>
+    <button class="newtab" aria-label={t("New tab")} onclick={() => newTab()}><Plus size={15} /></button>
   </div>
   <div class="controls">
-    <button aria-label="Minimize" onclick={() => win.minimize()}><Minus size={15} strokeWidth={1.5} /></button>
-    <button aria-label="Maximize" onclick={() => win.toggleMaximize()}>
+    <button aria-label={t("Minimize")} onclick={() => win.minimize()}><Minus size={15} strokeWidth={1.5} /></button>
+    <button aria-label={t("Maximize")} onclick={() => win.toggleMaximize()}>
       {#if maximized}<Copy size={12} strokeWidth={1.5} />{:else}<Square size={12} strokeWidth={1.5} />{/if}
     </button>
-    <button class="close" aria-label="Close" onclick={() => api.closeWindow(settings.closeToTray)}><X size={16} strokeWidth={1.5} /></button>
+    <button class="close" aria-label={t("Close")} onclick={() => api.closeWindow(settings.closeToTray)}><X size={16} strokeWidth={1.5} /></button>
   </div>
 </header>
 

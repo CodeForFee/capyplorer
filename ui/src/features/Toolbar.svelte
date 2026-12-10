@@ -1,5 +1,6 @@
 <!-- Navigation, breadcrumb/address bar with autocomplete, search, view switch. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, LayoutGrid, List, PanelRight, RotateCw, Search, ArrowDownUp } from "@lucide/svelte";
   import { api } from "../lib/ipc/api";
   import { HOME, loc, parse, segments, title } from "../lib/paths";
@@ -129,10 +130,10 @@
 
 <div class="toolbar">
   <div class="nav">
-    <button class="btn ghost icon-btn" disabled={!pane.canBack} title="Back (Alt+←)" onclick={() => pane.back()}><ArrowLeft size={16} /></button>
-    <button class="btn ghost icon-btn" disabled={!pane.canForward} title="Forward (Alt+→)" onclick={() => pane.forward()}><ArrowRight size={16} /></button>
-    <button class="btn ghost icon-btn" disabled={!pane.folder} title="Up (Alt+↑)" onclick={() => pane.up()}><ArrowUp size={16} /></button>
-    <button class="btn ghost icon-btn" title="Refresh (F5)" onclick={() => pane.refresh()}><RotateCw size={15} /></button>
+    <button class="btn ghost icon-btn" disabled={!pane.canBack} title={t("Back (Alt+←)")} onclick={() => pane.back()}><ArrowLeft size={16} /></button>
+    <button class="btn ghost icon-btn" disabled={!pane.canForward} title={t("Forward (Alt+→)")} onclick={() => pane.forward()}><ArrowRight size={16} /></button>
+    <button class="btn ghost icon-btn" disabled={!pane.folder} title={t("Up (Alt+↑)")} onclick={() => pane.up()}><ArrowUp size={16} /></button>
+    <button class="btn ghost icon-btn" title={t("Refresh (F5)")} onclick={() => pane.refresh()}><RotateCw size={15} /></button>
   </div>
 
   <div class="address" class:editing>
@@ -145,7 +146,7 @@
         onkeydown={addrKey}
         onblur={() => setTimeout(() => (editing = false), 120)}
         spellcheck="false"
-        placeholder="Type a path, %downloads%, or anything to search"
+        placeholder={t("Type a path, %downloads%, or anything to search")}
       />
       {#if suggestions.length}
         <div class="suggest glass-float">
@@ -176,20 +177,20 @@
       oninput={onSearch}
       onkeydown={searchKey}
       spellcheck="false"
-      placeholder={scopeAll || !pane.folder ? "Search everywhere" : `Search ${title(pane.location)}`}
+      placeholder={scopeAll || !pane.folder ? t("Search everywhere") : t("Search {place}", { place: title(pane.location) })}
     />
-    <button class="scope" class:all={scopeAll} title="Search this folder / everywhere" onclick={() => { scopeAll = !scopeAll; if (query) onSearch(); }}>
-      {scopeAll ? "All" : "Here"}
+    <button class="scope" class:all={scopeAll} title={t("Search this folder / everywhere")} onclick={() => { scopeAll = !scopeAll; if (query) onSearch(); }}>
+      {scopeAll ? t("All") : t("Here")}
     </button>
   </div>
 
   <!-- Labeled, so every control says what it does. -->
-  <div class="seg" role="radiogroup" aria-label="View">
+  <div class="seg" role="radiogroup" aria-label={t("View")}>
     <i class="thumb" style:transform="translateX({pane.view === 'grid' ? 100 : 0}%)"></i>
-    <button class:on={pane.view === "details"} role="radio" aria-checked={pane.view === "details"} title="Ctrl+1" onclick={() => setView("details")}><List size={15} /> List</button>
-    <button class:on={pane.view === "grid"} role="radio" aria-checked={pane.view === "grid"} title="Ctrl+2" onclick={() => setView("grid")}><LayoutGrid size={14} /> Grid</button>
+    <button class:on={pane.view === "details"} role="radio" aria-checked={pane.view === "details"} title={t("Ctrl+1")} onclick={() => setView("details")}><List size={15} /> {t("List")}</button>
+    <button class:on={pane.view === "grid"} role="radio" aria-checked={pane.view === "grid"} title={t("Ctrl+2")} onclick={() => setView("grid")}><LayoutGrid size={14} /> {t("Grid")}</button>
   </div>
-  <button class="toggle" class:on={settings.previewPane} aria-pressed={settings.previewPane} title="Alt+P" onclick={() => (settings.previewPane = !settings.previewPane)}><PanelRight size={15} /> Preview</button>
+  <button class="toggle" class:on={settings.previewPane} aria-pressed={settings.previewPane} title={t("Alt+P")} onclick={() => (settings.previewPane = !settings.previewPane)}><PanelRight size={15} /> {t("Preview")}</button>
   {#if busy}
     <button class="toggle busy" class:on={ui.opsOpen} onclick={() => (ui.opsOpen = !ui.opsOpen)}><ArrowDownUp size={14} /> {busy} running</button>
   {/if}

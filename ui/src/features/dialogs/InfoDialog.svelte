@@ -1,5 +1,6 @@
 <!-- Details for the selection, with folder sizes and file checksums on demand. -->
 <script lang="ts">
+  import { t } from "../../lib/i18n.svelte";
   import { Copy } from "@lucide/svelte";
   import { dateFull, kindLabel, size } from "../../lib/format";
   import { api } from "../../lib/ipc/api";
@@ -25,7 +26,7 @@
   function hash() {
     if (!one) return;
     hashing = true;
-    runTask(`Checksum ${one.name}`, () => api.checksums(one.path), (r: { sha256: string; xxh3: string }) => {
+    runTask(t("Checksum {name}", { name: one.name }), () => api.checksums(one.path), (r: { sha256: string; xxh3: string }) => {
       sums = r;
       hashing = false;
     });
@@ -40,31 +41,31 @@
 <div class="head">
   {#if one}<FileIcon item={one} size={56} thumb />{/if}
   <div>
-    <h3 class="ellipsis">{one ? one.name : `${items.length} items`}</h3>
+    <h3 class="ellipsis">{one ? one.name : t("{n} items", { n: items.length })}</h3>
     <span class="muted">{one ? kindLabel(one.kind, one.name) : ""}</span>
   </div>
 </div>
 
 <dl>
-  <dt>Size</dt>
-  <dd class="mono">{size(fileBytes + (folder?.bytes ?? 0))} {folder ? `· ${folder.files.toLocaleString()} files, ${folder.dirs.toLocaleString()} folders` : items.some((i) => i.isDir) ? "· measuring…" : ""}</dd>
+  <dt>{t("Size")}</dt>
+  <dd class="mono">{size(fileBytes + (folder?.bytes ?? 0))} {folder ? `· ${t("{n} files", { n: folder.files })}, ${t("{n} folders", { n: folder.dirs })}` : items.some((i) => i.isDir) ? `· ${t("measuring…")}` : ""}</dd>
   {#if one}
-    <dt>Location</dt>
-    <dd class="sel">{one.path} <button class="btn ghost icon-btn" aria-label="Copy path" onclick={() => copy(one.path)}><Copy size={13} /></button></dd>
-    <dt>Modified</dt>
+    <dt>{t("Location")}</dt>
+    <dd class="sel">{one.path} <button class="btn ghost icon-btn" aria-label={t("Copy path")} onclick={() => copy(one.path)}><Copy size={13} /></button></dd>
+    <dt>{t("Modified")}</dt>
     <dd>{dateFull(one.modified)}</dd>
-    <dt>Created</dt>
+    <dt>{t("Created")}</dt>
     <dd>{dateFull(one.created)}</dd>
-    <dt>Attributes</dt>
+    <dt>{t("Attributes")}</dt>
     <dd>{[one.hidden && "hidden", one.system && "system", one.link && "link", one.offline && "online-only"].filter(Boolean).join(", ") || "—"}</dd>
     {#if !one.isDir}
-      <dt>Checksums</dt>
+      <dt>{t("Checksums")}</dt>
       <dd>
         {#if sums}
-          <div class="sum"><span class="faint">SHA-256</span><code class="sel">{sums.sha256}</code><button class="btn ghost icon-btn" aria-label="Copy SHA-256" onclick={() => copy(sums!.sha256)}><Copy size={13} /></button></div>
-          <div class="sum"><span class="faint">XXH3</span><code class="sel">{sums.xxh3}</code><button class="btn ghost icon-btn" aria-label="Copy XXH3" onclick={() => copy(sums!.xxh3)}><Copy size={13} /></button></div>
+          <div class="sum"><span class="faint">{t("SHA-256")}</span><code class="sel">{sums.sha256}</code><button class="btn ghost icon-btn" aria-label={t("Copy SHA-256")} onclick={() => copy(sums!.sha256)}><Copy size={13} /></button></div>
+          <div class="sum"><span class="faint">{t("XXH3")}</span><code class="sel">{sums.xxh3}</code><button class="btn ghost icon-btn" aria-label={t("Copy XXH3")} onclick={() => copy(sums!.xxh3)}><Copy size={13} /></button></div>
         {:else}
-          <button class="btn" disabled={hashing} onclick={hash}>{hashing ? "Computing…" : "Compute SHA-256 / XXH3"}</button>
+          <button class="btn" disabled={hashing} onclick={hash}>{hashing ? t("Computing…") : t("Compute SHA-256 / XXH3")}</button>
         {/if}
       </dd>
     {/if}
@@ -73,7 +74,7 @@
 
 <div class="btns">
   <span class="grow"></span>
-  <button class="btn primary" onclick={close}>Done</button>
+  <button class="btn primary" onclick={close}>{t("Done")}</button>
 </div>
 
 <style>

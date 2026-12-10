@@ -1,3 +1,4 @@
+import { t } from "./i18n.svelte";
 // Every user-facing command lives here once, and is reused by the keyboard,
 // context menus and the command palette.
 
@@ -61,13 +62,13 @@ export async function copySel(cut: boolean) {
   if (!paths.length) return;
   await api.clipboardSet(paths, cut).catch(errorToast);
   ui.cut = cut ? new Set(paths) : new Set();
-  toast(`${cut ? "Cut" : "Copied"} ${paths.length} item${paths.length === 1 ? "" : "s"}`, { ttl: 1800 });
+  toast(t(cut ? "Cut {n} item(s)" : "Copied {n} item(s)", { n: paths.length }), { ttl: 1800 });
 }
 
 export async function paste(dest = here()) {
-  if (!dest) return toast("Open a folder to paste into");
+  if (!dest) return toast(t("Open a folder to paste into"));
   const clip = await api.clipboardGet().catch(() => null);
-  if (!clip?.paths.length) return toast("Nothing to paste");
+  if (!clip?.paths.length) return toast(t("Nothing to paste"));
   await submit({ kind: clip.cut ? "move" : "copy", sources: clip.paths, dest });
   if (clip.cut) {
     ui.cut = new Set();
@@ -79,12 +80,12 @@ export async function deleteSel(permanent = false) {
   if (parse(pane().location).kind === "trash") return;
   const paths = selPaths();
   if (!paths.length) return;
-  const what = paths.length === 1 ? `"${baseName(paths[0])}"` : `${paths.length} items`;
+  const what = paths.length === 1 ? `"${baseName(paths[0])}"` : t("{n} items", { n: paths.length });
   if (permanent) {
-    const ok = await confirm({ title: `Permanently delete ${what}?`, body: "This skips the Recycle Bin and cannot be undone.", ok: "Delete permanently", danger: true });
+    const ok = await confirm({ title: t("Permanently delete {what}?", { what }), body: t("This skips the Recycle Bin and cannot be undone."), ok: t("Delete permanently"), danger: true });
     if (!ok) return;
   } else if (settings.confirmDelete) {
-    const ok = await confirm({ title: `Move ${what} to the Recycle Bin?`, ok: "Delete" });
+    const ok = await confirm({ title: t("Move {what} to the Recycle Bin?", { what }), ok: t("Delete") });
     if (!ok) return;
   }
   // Keep the cursor near where the deleted items were.
@@ -131,7 +132,7 @@ export async function newFolder() {
 export async function newFile() {
   const d = here();
   if (!d) return;
-  const name = await prompt({ title: "New file", value: "New file.txt", ok: "Create", selectStem: true });
+  const name = await prompt({ title: t("New file"), value: t("New file") + ".txt", ok: t("Create"), selectStem: true });
   if (!name) return;
   try {
     const p = await api.createNew(d, name, false);
@@ -146,7 +147,7 @@ export async function newFile() {
 export async function copyPaths() {
   const text = selPaths().join("\r\n") || pane().folder || "";
   await navigator.clipboard.writeText(text);
-  toast("Path copied", { ttl: 1500 });
+  toast(t("Path copied"), { ttl: 1500 });
 }
 
 export async function compressSel(format: "zip" | "7z" | "tar.zst" = "zip") {
@@ -155,18 +156,18 @@ export async function compressSel(format: "zip" | "7z" | "tar.zst" = "zip") {
   if (!items.length || !d) return;
   const base = items.length === 1 ? items[0].name.replace(/\.[^.]+$/, "") || items[0].name : baseName(d);
   const out = await save({ defaultPath: join(d, `${base}.${format}`), filters: [{ name: format, extensions: [format === "tar.zst" ? "zst" : format] }] });
-  if (out) runTask(`Compress to ${baseName(out)}`, () => api.compress(items.map((i) => i.path), out, format));
+  if (out) runTask(t("Compress to {name}", { name: baseName(out) }), () => api.compress(items.map((i) => i.path), out, format));
 }
 
 export function extractSel() {
-  for (const i of sel().filter((i) => isArchive(i.name))) runTask(`Extract ${i.name}`, () => api.extract(i.path));
+  for (const i of sel().filter((i) => isArchive(i.name))) runTask(t("Extract {name}", { name: i.name }), () => api.extract(i.path));
 }
 
 export async function bookmarkHere(path = pane().folder) {
   if (!path) return;
   await api.bookmarkAdd(path, baseName(path));
   bookmarksVersion.n++;
-  toast(`Pinned ${baseName(path)}`, { ttl: 1500 });
+  toast(t("Pinned {name}", { name: baseName(path) }), { ttl: 1500 });
 }
 export const bookmarksVersion = $state({ n: 0 });
 
@@ -292,7 +293,7 @@ export async function quickConvert(paths: string[], target: string) {
   const stem = baseName(paths[0]).replace(/\.[^.]+$/, "");
   const images = paths.filter((p) => kindOf(p) === "image");
   const media = paths.filter((p) => ["video", "audio"].includes(kindOf(p)));
-  const label = (n: number) => `${n} file${n === 1 ? "" : "s"} → ${target.toUpperCase()}`;
+  const label = (n: number) => t(n === 1 ? "{n} file → {f}" : "{n} files → {f}", { n, f: target.toUpperCase() });
   switch (target) {
     case "png":
     case "jpeg":
@@ -313,7 +314,7 @@ export async function quickConvert(paths: string[], target: string) {
     }
     case "zip": {
       const out = await freePath(dir, paths.length === 1 ? stem : baseName(dir) || "Archive", "zip");
-      return runTask(`Compress ${paths.length} item(s)`, () => api.compress(paths, out, "zip"));
+      return runTask(t("Compress {n} item(s)", { n: paths.length }), () => api.compress(paths, out, "zip"));
     }
   }
 }
@@ -388,7 +389,7 @@ export function placeMenu(path: string, opts: { pinned?: boolean } = {}): MenuIt
     { label: "Analyze disk space", icon: I.ChartPie, run: () => p.navigate(loc.usage(path)) },
     { label: "Find duplicates", icon: I.CopyCheck, run: () => p.navigate(loc.dupes(path)) },
     { separator: true },
-    { label: "Copy path", icon: I.Link, run: () => { void navigator.clipboard.writeText(path); toast("Path copied", { ttl: 1400 }); } },
+    { label: "Copy path", icon: I.Link, run: () => { void navigator.clipboard.writeText(path); toast(t("Path copied"), { ttl: 1400 }); } },
     { label: "Open terminal here", icon: I.SquareTerminal, run: () => void api.openTerminal(path).catch(errorToast) },
     opts.pinned
       ? { label: "Unpin from sidebar", icon: I.PinOff, run: async () => { await api.bookmarkRemove(path); bookmarksVersion.n++; } }
@@ -403,12 +404,12 @@ export function backgroundMenu(p: Pane): MenuItem[] {
     {
       label: "View",
       icon: I.LayoutGrid,
-      submenu: [item("view-details"), item("view-grid"), item("split"), item("preview-pane"), { separator: true }, { label: settings.showHidden ? "Hide hidden files" : "Show hidden files", run: () => (settings.showHidden = !settings.showHidden) }],
+      submenu: [item("view-details"), item("view-grid"), item("split"), item("preview-pane"), { separator: true }, { label: t(settings.showHidden ? "Hide hidden files" : "Show hidden files"), run: () => (settings.showHidden = !settings.showHidden) }],
     },
     {
       label: "Sort by",
       icon: I.ArrowUpDown,
-      submenu: (["name", "modified", "size", "kind"] as const).map((k) => ({ label: k[0].toUpperCase() + k.slice(1) + (p.sortKey === k ? (p.sortDir === 1 ? "  ↑" : "  ↓") : ""), run: () => p.setSort(k) })),
+      submenu: (["name", "modified", "size", "kind"] as const).map((k) => ({ label: t(k[0].toUpperCase() + k.slice(1)) + (p.sortKey === k ? (p.sortDir === 1 ? "  ↑" : "  ↓") : ""), run: () => p.setSort(k) })),
     },
     item("refresh"),
     { separator: true },

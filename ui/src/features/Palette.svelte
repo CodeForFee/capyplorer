@@ -3,6 +3,7 @@
   instant search across every drive. Prefix ">" switches to commands.
 -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { CornerDownLeft, Search } from "@lucide/svelte";
   import { actions } from "../lib/actions.svelte";
   import { api } from "../lib/ipc/api";
@@ -98,10 +99,10 @@
 </script>
 
 <div class="scrim" transition:fade onpointerdown={close} role="presentation"></div>
-<div class="palette glass-float" transition:pop={{ origin: "top center", duration: 280 }} role="dialog" aria-label="Command palette">
+<div class="palette glass-float" transition:pop={{ origin: "top center", duration: 280 }} role="dialog" aria-label={t("Command palette")}>
   <div class="inputrow">
     <Search size={18} class="faint" />
-    <input bind:this={input} bind:value={q} onkeydown={key} spellcheck="false" placeholder={commandMode ? "Type a command…" : "Search every file on this PC…  (> for commands)"} />
+    <input bind:this={input} bind:value={q} onkeydown={key} spellcheck="false" placeholder={commandMode ? t("Type a command…") : t("Search every file on this PC…  (> for commands)")} />
     {#if !commandMode && q}<span class="faint mono">{total.toLocaleString()} · {ms.toFixed(1)} ms</span>{/if}
   </div>
   <div class="list" bind:this={listEl}>
@@ -109,7 +110,7 @@
       {#each cmds as a, i (a.id)}
         <button class="row" class:on={i === index} data-i={i} onmouseenter={() => (index = i)} onclick={() => choose(i)}>
           <span class="ic">{#if a.icon}<a.icon size={16} />{/if}</span>
-          <span class="name">{a.label}</span>
+          <span class="name">{t(a.label)}</span>
           {#if a.keys}<kbd>{a.keys}</kbd>{/if}
         </button>
       {/each}
@@ -122,13 +123,13 @@
           <span class="mono faint">{h.isDir ? "" : size(h.size)}</span>
         </button>
       {/each}
-      {#if q && !hits.length}<div class="empty faint">No matches</div>{/if}
+      {#if q && !hits.length}<div class="empty faint">{t("No matches")}</div>{/if}
     {/if}
   </div>
   <div class="hint faint">
-    <span><CornerDownLeft size={11} /> open</span>
-    {#if !commandMode}<span><kbd>Ctrl</kbd>+<CornerDownLeft size={11} /> show in folder</span><span><kbd>Alt</kbd>+<CornerDownLeft size={11} /> new tab</span>{/if}
-    <span><kbd>Esc</kbd> close</span>
+    <span><CornerDownLeft size={11} /> {t("open")}</span>
+    {#if !commandMode}<span><kbd>Ctrl</kbd>+<CornerDownLeft size={11} /> {t("show in folder")}</span><span><kbd>Alt</kbd>+<CornerDownLeft size={11} /> {t("new tab")}</span>{/if}
+    <span><kbd>Esc</kbd> {t("close")}</span>
   </div>
 </div>
 

@@ -1,5 +1,6 @@
 <!-- Start page. One 6-column grid for everything so folders, drives and recents line up. -->
 <script lang="ts">
+  import { t } from "../../lib/i18n.svelte";
   import { Clock } from "@lucide/svelte";
   import { size } from "../../lib/format";
   import { api } from "../../lib/ipc/api";
@@ -27,17 +28,17 @@
 
 <div class="home" style="view-transition-name: pane-content">
   <div class="wrap">
-    <h2>Folders</h2>
+    <h2>{t("Folders")}</h2>
     <div class="grid">
       {#each ui.known.filter((k) => k.id !== "home") as k, i (k.id)}
         <button class="card tile" style:--d="{i * 25}ms" onclick={() => pane.navigate(k.path)} oncontextmenu={(e) => place(e, k.path)} data-drop={k.path}>
           <FileIcon item={folder(k.path)} size={40} />
-          <span>{labels[k.id]}</span>
+          <span>{t(labels[k.id])}</span>
         </button>
       {/each}
     </div>
 
-    <h2>Drives</h2>
+    <h2>{t("Drives")}</h2>
     <div class="grid">
       {#each ui.drives as d, i (d.path)}
         {@const used = d.total ? (d.total - d.free) / d.total : 0}
@@ -47,7 +48,7 @@
             <div class="dname"><b>{d.label || "Local Disk"}</b><span class="letter">{d.path.slice(0, 2)}</span></div>
             {#if d.total}
               <div class="bar" class:full={used > 0.9}><i style:width="{used * 100}%"></i></div>
-              <div class="free">{size(d.free)} free of {size(d.total)}</div>
+              <div class="free">{t("{free} free of {total}", { free: size(d.free), total: size(d.total) })}</div>
             {/if}
           </div>
         </button>
@@ -55,7 +56,7 @@
     </div>
 
     {#if recent.length}
-      <h2><Clock size={13} /> Recent</h2>
+      <h2><Clock size={13} /> {t("Recent")}</h2>
       <div class="card recent" style:--d="260ms">
         {#each recent as p (p)}
           <button class="rrow" onclick={() => pane.navigate(p)} oncontextmenu={(e) => place(e, p)}>

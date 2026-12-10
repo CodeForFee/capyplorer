@@ -3,6 +3,7 @@
   Then: a treemap (click a folder to zoom in) next to a ranked list of the largest items.
 -->
 <script lang="ts">
+  import { t } from "../../lib/i18n.svelte";
   import { ArrowLeft, FolderOpen, RotateCw, X } from "@lucide/svelte";
   import { size } from "../../lib/format";
   import { api } from "../../lib/ipc/api";
@@ -26,7 +27,7 @@
     path = [];
     failed = false;
     void runTask<UsageNode>(
-      `Analyze ${root}`,
+      t("Analyze {name}", { name: root }),
       () => api.diskUsage(root, 4),
       (t) => {
         tree = t;
@@ -122,7 +123,7 @@
 
 <div class="usage">
   <div class="bar">
-    <button class="btn ghost icon-btn" title="Up" disabled={!tree || (path.length <= 1 && !parent(root))} onclick={up}><ArrowLeft size={16} /></button>
+    <button class="btn ghost icon-btn" title={t("Up")} disabled={!tree || (path.length <= 1 && !parent(root))} onclick={up}><ArrowLeft size={16} /></button>
     <div class="crumbs">
       {#if path.length}
         {#each path as p, i}
@@ -134,24 +135,24 @@
       {/if}
     </div>
     {#if node}
-      <span class="total"><b>{size(node.size)}</b> · {node.files.toLocaleString()} files</span>
-      <button class="btn" onclick={() => reveal(node!)}><FolderOpen size={14} /> Open</button>
+      <span class="total"><b>{size(node.size)}</b> · {t("{n} files", { n: node.files })}</span>
+      <button class="btn" onclick={() => reveal(node!)}><FolderOpen size={14} /> {t("Open")}</button>
     {/if}
-    <button class="btn ghost icon-btn" title="Scan again" onclick={scan}><RotateCw size={15} /></button>
+    <button class="btn ghost icon-btn" title={t("Scan again")} onclick={scan}><RotateCw size={15} /></button>
   </div>
 
   {#if !tree}
     <div class="scan">
       {#if failed}
-        <b>Couldn't analyze {root}</b>
+        <b>{t("Couldn't analyze {name}", { name: root })}</b>
         <span class="muted">{task?.error ?? ""}</span>
-        <button class="btn" onclick={scan}>Try again</button>
+        <button class="btn" onclick={scan}>{t("Try again")}</button>
       {:else}
         <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" /></svg>
-        <div class="count">{(task?.progress?.done ?? 0).toLocaleString()} <span>items</span></div>
-        <div class="bytes">{size(task?.progress?.total ?? 0)} scanned</div>
-        <div class="where" title={task?.progress?.message}>{task?.progress?.message ? baseName(task.progress.message) : "Starting…"}</div>
-        <button class="btn ghost" onclick={() => api.cancelTask(taskId)}><X size={14} /> Stop</button>
+        <div class="count">{(task?.progress?.done ?? 0).toLocaleString()} <span>{t("items")}</span></div>
+        <div class="bytes">{t("{s} scanned", { s: size(task?.progress?.total ?? 0) })}</div>
+        <div class="where" title={task?.progress?.message}>{task?.progress?.message ? baseName(task.progress.message) : t("Starting…")}</div>
+        <button class="btn ghost" onclick={() => api.cancelTask(taskId)}><X size={14} /> {t("Stop")}</button>
       {/if}
     </div>
   {:else}
@@ -185,7 +186,7 @@
       </div>
 
       <aside class="list">
-        <div class="lhead">Largest</div>
+        <div class="lhead">{t("Largest")}</div>
         {#each kids.slice(0, 40) as c, i (c.path + c.name)}
           {@const pct = node && node.size ? (c.size / node.size) * 100 : 0}
           <button

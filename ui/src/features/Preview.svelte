@@ -1,5 +1,6 @@
 <!-- Renders any file for Quick Look and the preview pane. -->
 <script lang="ts">
+  import { t } from "../lib/i18n.svelte";
   import { FileArchive, Folder } from "@lucide/svelte";
   import { date, kindLabel, size as fmtSize } from "../lib/format";
   import { api, previewUrl } from "../lib/ipc/api";
@@ -106,34 +107,34 @@
     <iframe class="doc light" sandbox="" srcdoc={mdDoc} title={item.name}></iframe>
   {:else if mode === "font" && fontFamily}
     <div class="font" style:font-family={fontFamily}>
-      <div class="big">Aa Bb Cc</div>
-      <div>The quick brown fox jumps over the lazy dog</div>
-      <div>Tiếng Việt: Chú chó nâu nhanh nhẹn nhảy qua</div>
+      <div class="big">{t("Aa Bb Cc")}</div>
+      <div>{t("The quick brown fox jumps over the lazy dog")}</div>
+      <div>{t("Tiếng Việt: Chú chó nâu nhanh nhẹn nhảy qua")}</div>
       <div class="mono-sample">0123456789 !@#$%&amp;*()</div>
     </div>
   {:else if mode === "archive" && archive}
     <div class="list">
-      <div class="list-head"><FileArchive size={16} /> {archive.length.toLocaleString()} entries · {fmtSize(archive.reduce((a, e) => a + e.size, 0))} unpacked</div>
+      <div class="list-head"><FileArchive size={16} /> {t("{n} entries", { n: archive.length })} · {t("{s} unpacked", { s: fmtSize(archive.reduce((a, e) => a + e.size, 0)) })}</div>
       {#each archive.slice(0, 2000) as e}
         <div class="row"><span class="ellipsis" class:dir={e.isDir}>{e.name}</span><span class="mono faint">{e.isDir ? "" : fmtSize(e.size)}</span></div>
       {/each}
     </div>
   {:else if (mode === "text" || mode === "markdown") && text}
     {#if text.binary}
-      <div class="center"><FileIcon {item} size={96} /><p class="faint">Binary file · {fmtSize(item.size)}</p></div>
+      <div class="center"><FileIcon {item} size={96} /><p class="faint">{t("Binary file")} · {fmtSize(item.size)}</p></div>
     {:else}
-      <pre class="code">{#if html}{@html html}{:else}{text.text}{/if}{#if text.truncated}<span class="faint">{"\n"}… (preview limited to 256 KB)</span>{/if}</pre>
+      <pre class="code">{#if html}{@html html}{:else}{text.text}{/if}{#if text.truncated}<span class="faint">{"\n"}… ({t("preview limited to 256 KB")})</span>{/if}</pre>
     {/if}
   {:else if mode === "folder"}
     <div class="center">
       <Folder size={compact ? 64 : 112} strokeWidth={1.2} class="faint" />
-      {#if folder}<p class="muted">{fmtSize(folder.bytes)} · {folder.files.toLocaleString()} files · {folder.dirs.toLocaleString()} folders</p>{:else}<p class="faint">Measuring…</p>{/if}
+      {#if folder}<p class="muted">{fmtSize(folder.bytes)} · {t("{n} files", { n: folder.files })} · {t("{n} folders", { n: folder.dirs })}</p>{:else}<p class="faint">{t("Measuring…")}</p>{/if}
     </div>
   {:else}
     <div class="center">
       <FileIcon {item} size={compact ? 72 : 128} thumb />
       <p class="muted">{kindLabel(item.kind, item.name)} · {fmtSize(item.size)}</p>
-      {#if item.offline}<p class="faint">Online-only file: not downloaded for preview</p>{/if}
+      {#if item.offline}<p class="faint">{t("Online-only file: not downloaded for preview")}</p>{/if}
     </div>
   {/if}
 

@@ -1,6 +1,7 @@
 <!-- Visual settings: preview tiles for theme, swatches for color, switches for on/off. -->
 <script lang="ts">
-  import { RefreshCw, ArrowDownUp, EyeOff, FolderTree, HardDrive, Monitor, Moon, Palette, Pin, Search, ShieldCheck, Sparkles, Sun, Trash2, X, Zap } from "@lucide/svelte";
+  import { t } from "../../lib/i18n.svelte";
+  import { Languages, RefreshCw, ArrowDownUp, EyeOff, FolderTree, HardDrive, Monitor, Moon, Palette, Pin, Search, ShieldCheck, Sparkles, Sun, Trash2, X, Zap } from "@lucide/svelte";
   import { api } from "../../lib/ipc/api";
   import { settings } from "../../lib/state/settings.svelte";
   import { errorToast, toast, ui } from "../../lib/state/ui.svelte";
@@ -16,7 +17,7 @@
   });
 
   const themes = [
-    { id: "light", label: "Light", icon: Sun },
+    { id: "light", label: "Light" as const, icon: Sun },
     { id: "dark", label: "Dark", icon: Moon },
     { id: "system", label: "Auto", icon: Monitor },
   ] as const;
@@ -35,7 +36,7 @@
     try {
       await api.defaultManagerSet(v);
       isDefault = v;
-      toast(v ? "Folders now open in Capyplorer (Win+E too)" : "Explorer is the default again", { kind: "ok" });
+      toast(v ? t("Folders now open in Capyplorer (Win+E too)") : t("Explorer is the default again"), { kind: "ok" });
     } catch (e) {
       isDefault = !v;
       errorToast(e);
@@ -44,7 +45,7 @@
 
   async function installIndexer() {
     try {
-      if (await api.installIndexer()) toast("Instant search enabled", { kind: "ok" });
+      if (await api.installIndexer()) toast(t("Instant search enabled"), { kind: "ok" });
     } catch (e) {
       errorToast(e);
     }
@@ -52,29 +53,37 @@
 </script>
 
 <div class="head">
-  <h2>Settings</h2>
-  <button class="btn ghost icon-btn" aria-label="Close" onclick={close}><X size={16} /></button>
+  <h2>{t("Settings")}</h2>
+  <button class="btn ghost icon-btn" aria-label={t("Close")} onclick={close}><X size={16} /></button>
 </div>
 
 <section class="card" style:--d="0ms">
-  <h3><Palette size={15} /> Appearance</h3>
+  <h3><Palette size={15} /> {t("Appearance")}</h3>
   <div class="themes">
-    {#each themes as t}
-      <button class="theme" class:on={settings.theme === t.id} onclick={() => (settings.theme = t.id)}>
-        <div class="mini {t.id}">
+    {#each themes as th}
+      <button class="theme" class:on={settings.theme === th.id} onclick={() => (settings.theme = th.id)}>
+        <div class="mini {th.id}">
           <div class="mside"></div>
           <div class="mmain"><i></i><i></i><i class="sel"></i><i></i></div>
         </div>
-        <span><t.icon size={13} /> {t.label}</span>
+        <span><th.icon size={13} /> {t(th.label)}</span>
       </button>
     {/each}
   </div>
 
   <div class="row">
-    <div class="txt"><b>Accent color</b><small>Selection and highlights</small></div>
+    <div class="txt"><b><Languages size={13} /> {t("Language")}</b><small>{t("Auto follows your Windows language")}</small></div>
+    <div class="seg">
+      {#each [["system", t("Auto")], ["en", "English"], ["vi", "Tiếng Việt"]] as [v, l]}
+        <button class:on={settings.language === v} onclick={() => (settings.language = v as typeof settings.language)}>{l}</button>
+      {/each}
+    </div>
+  </div>
+  <div class="row">
+    <div class="txt"><b>{t("Accent color")}</b><small>{t("Selection and highlights")}</small></div>
     <div class="swatches">
       {#if winAccent}
-        <button class="sw win" class:on={settings.useWindowsAccent} style:background={winAccent} title="Same as Windows" aria-label="Windows accent" onclick={() => pickAccent(null)}>W</button>
+        <button class="sw win" class:on={settings.useWindowsAccent} style:background={winAccent} title={t("Same as Windows")} aria-label={t("Windows accent")} onclick={() => pickAccent(null)}>W</button>
       {/if}
       {#each swatches as c}
         <button class="sw" class:on={currentAccent === c} style:background={c} aria-label="Accent {c}" onclick={() => pickAccent(c)}></button>
@@ -82,15 +91,15 @@
     </div>
   </div>
   <div class="row">
-    <div class="txt"><b>See-through window</b><small>Your wallpaper softly tints the window edges</small></div>
+    <div class="txt"><b>{t("See-through window")}</b><small>{t("Your wallpaper softly tints the window edges")}</small></div>
     <Switch label="See-through window" checked={settings.backdrop !== "none"} onchange={(v) => (settings.backdrop = v ? "mica" : "none")} />
   </div>
   <div class="row">
-    <div class="txt"><b><Sparkles size={13} /> Animations</b><small>Smooth transitions between folders, menus and dialogs</small></div>
+    <div class="txt"><b><Sparkles size={13} /> {t("Animations")}</b><small>{t("Smooth transitions between folders, menus and dialogs")}</small></div>
     <Switch label="Animations" checked={settings.motion === "full"} onchange={(v) => (settings.motion = v ? "full" : "reduced")} />
   </div>
   <div class="row">
-    <div class="txt"><b>Thumbnail size</b><small>In grid view</small></div>
+    <div class="txt"><b>{t("Thumbnail size")}</b><small>{t("In grid view")}</small></div>
     <div class="size">
       <input type="range" min="72" max="220" step="4" bind:value={settings.gridSize} />
       <div class="thumbdemo" style:width="{settings.gridSize / 3}px" style:height="{settings.gridSize / 3}px"></div>
@@ -99,61 +108,61 @@
 </section>
 
 <section class="card" style:--d="40ms">
-  <h3><FolderTree size={15} /> Browsing</h3>
+  <h3><FolderTree size={15} /> {t("Browsing")}</h3>
   <div class="row">
-    <div class="txt"><b><EyeOff size={13} /> Show hidden files</b><small>Files Windows hides by default · Ctrl+H</small></div>
+    <div class="txt"><b><EyeOff size={13} /> {t("Show hidden files")}</b><small>{t("Files Windows hides by default · Ctrl+H")}</small></div>
     <Switch label="Show hidden files" bind:checked={settings.showHidden} />
   </div>
   <div class="row">
-    <div class="txt"><b>Folders first</b><small>Keep folders above files when sorting</small></div>
+    <div class="txt"><b>{t("Folders first")}</b><small>{t("Keep folders above files when sorting")}</small></div>
     <Switch label="Folders first" bind:checked={settings.foldersFirst} />
   </div>
   <div class="row">
-    <div class="txt"><b><Trash2 size={13} /> Ask before deleting</b><small>Deleted files go to the Recycle Bin and can be undone anyway</small></div>
+    <div class="txt"><b><Trash2 size={13} /> {t("Ask before deleting")}</b><small>{t("Deleted files go to the Recycle Bin and can be undone anyway")}</small></div>
     <Switch label="Ask before deleting" bind:checked={settings.confirmDelete} />
   </div>
   <div class="row">
-    <div class="txt"><b><ArrowDownUp size={13} /> Double-check copies</b><small>Compare every copied file with the original (slower)</small></div>
+    <div class="txt"><b><ArrowDownUp size={13} /> {t("Double-check copies")}</b><small>{t("Compare every copied file with the original (slower)")}</small></div>
     <Switch label="Double-check copies" bind:checked={settings.verifyCopies} />
   </div>
 </section>
 
 <section class="card" style:--d="80ms">
-  <h3><Search size={15} /> Search</h3>
+  <h3><Search size={15} /> {t("Search")}</h3>
   <div class="row">
     <div class="txt">
-      <b>{ui.index ? ui.index.files.toLocaleString() : "…"} files indexed</b>
-      <small>{ui.index?.state === "ready" ? "Ready" : "Indexing…"} · press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> anywhere to search</small>
+      <b>{t("{n} files indexed", { n: ui.index?.files ?? 0 })}</b>
+      <small>{ui.index?.state === "ready" ? t("Ready") : t("Indexing…")} · {t("press")} <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Space</kbd> {t("anywhere to search")}</small>
     </div>
-    <button class="btn" onclick={() => api.indexRebuild()}>Re-scan</button>
+    <button class="btn" onclick={() => api.indexRebuild()}>{t("Re-scan")}</button>
   </div>
   {#if ui.index && !ui.index.serviceAvailable}
     <div class="row hint">
-      <div class="txt"><b><Zap size={13} /> Make search instant</b><small>Reads file names straight from the disk, like Everything. Asks for admin once.</small></div>
-      <button class="btn primary" onclick={installIndexer}>Turn on</button>
+      <div class="txt"><b><Zap size={13} /> {t("Make search instant")}</b><small>{t("Reads file names straight from the disk, like Everything. Asks for admin once.")}</small></div>
+      <button class="btn primary" onclick={installIndexer}>{t("Turn on")}</button>
     </div>
   {/if}
 </section>
 
 <section class="card" style:--d="120ms">
-  <h3><RefreshCw size={15} /> Updates</h3>
+  <h3><RefreshCw size={15} /> {t("Updates")}</h3>
   <div class="row">
     <div class="txt">
       <b>Capyplorer {updater.version}</b>
       <small>
-        {#if updater.state === "checking"}Checking…
-        {:else if updater.state === "available"}Version {updater.next?.version} is ready to install
-        {:else if updater.state === "downloading"}Downloading {Math.round(updater.progress * 100)}%
-        {:else if updater.state === "installing"}Installing — Capyplorer will restart
-        {:else if updater.state === "uptodate"}You're on the latest version
-        {:else if updater.state === "error"}Couldn't reach GitHub: {updater.error}
-        {:else}Updates come from GitHub Releases and are signature-checked{/if}
+        {#if updater.state === "checking"}{t("Checking…")}
+        {:else if updater.state === "available"}{t("Version {v} is ready to install", { v: updater.next?.version ?? "" })}
+        {:else if updater.state === "downloading"}{t("Downloading {p}%", { p: Math.round(updater.progress * 100) })}
+        {:else if updater.state === "installing"}{t("Installing — Capyplorer will restart")}
+        {:else if updater.state === "uptodate"}{t("You're on the latest version")}
+        {:else if updater.state === "error"}{t("Couldn't reach GitHub:")} {updater.error}
+        {:else}{t("Updates come from GitHub Releases and are signature-checked")}{/if}
       </small>
     </div>
     {#if updater.state === "available"}
       <button class="btn primary" onclick={installUpdate}>Install & restart</button>
     {:else}
-      <button class="btn" disabled={updater.state === "checking" || updater.state === "downloading" || updater.state === "installing"} onclick={() => checkForUpdates()}>Check now</button>
+      <button class="btn" disabled={updater.state === "checking" || updater.state === "downloading" || updater.state === "installing"} onclick={() => checkForUpdates()}>{t("Check now")}</button>
     {/if}
   </div>
   {#if updater.state === "downloading"}
@@ -163,19 +172,19 @@
     <pre class="notes">{updater.next.notes}</pre>
   {/if}
   <div class="row">
-    <div class="txt"><b>Check automatically</b><small>Quietly looks for a new version each time Capyplorer starts</small></div>
+    <div class="txt"><b>{t("Check automatically")}</b><small>{t("Quietly looks for a new version each time Capyplorer starts")}</small></div>
     <Switch label="Check for updates automatically" bind:checked={settings.autoUpdate} />
   </div>
 </section>
 
 <section class="card" style:--d="160ms">
-  <h3><HardDrive size={15} /> System</h3>
+  <h3><HardDrive size={15} /> {t("System")}</h3>
   <div class="row">
-    <div class="txt"><b><Pin size={13} /> Stay ready in the tray</b><small>Closing hides the window so it opens instantly next time</small></div>
+    <div class="txt"><b><Pin size={13} /> {t("Stay ready in the tray")}</b><small>{t("Closing hides the window so it opens instantly next time")}</small></div>
     <Switch label="Stay ready in the tray" bind:checked={settings.closeToTray} />
   </div>
   <div class="row">
-    <div class="txt"><b><ShieldCheck size={13} /> Use Capyplorer for all folders</b><small>Folders and Win+E open here. Turn off anytime.</small></div>
+    <div class="txt"><b><ShieldCheck size={13} /> {t("Use Capyplorer for all folders")}</b><small>{t("Folders and Win+E open here. Turn off anytime.")}</small></div>
     <Switch label="Use Capyplorer for all folders" checked={isDefault} onchange={setDefault} />
   </div>
 </section>
@@ -314,6 +323,26 @@
   small {
     font-size: 12px;
     color: var(--text-3);
+  }
+  .seg {
+    display: flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--track);
+  }
+  .seg button {
+    all: unset;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    transition: background var(--t-mid), color var(--t-fast);
+  }
+  .seg button.on {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
   }
   .swatches {
     display: flex;
