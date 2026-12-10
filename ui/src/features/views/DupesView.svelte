@@ -19,7 +19,7 @@
   function scan() {
     groups = null;
     marked = new Set();
-    void runTask<DupGroup[]>(`Find duplicates in ${baseName(root)}`, () => api.findDuplicates([root], minKb * 1024), (g) => (groups = g)).then((id) => (taskId = id));
+    void runTask<DupGroup[]>(`Find duplicates in ${baseName(root)}`, () => api.findDuplicates([root], minKb * 1024), (g) => (groups = g), true).then((id) => (taskId = id));
   }
   $effect(() => {
     void root;

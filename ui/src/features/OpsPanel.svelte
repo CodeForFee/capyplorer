@@ -23,7 +23,7 @@
   }
 </script>
 
-{#if ui.opsOpen && (jobs.list.length || jobs.tasks.length)}
+{#if ui.opsOpen && (jobs.list.length || jobs.tasks.some((t) => !t.quiet))}
   <div class="ops glass-float" transition:slideRight>
     <div class="head">
       <b>Activity</b>
@@ -56,7 +56,7 @@
         {#if j.errors.length}<div class="err ellipsis" title={j.errors.join("\n")}>{j.errors[0]}</div>{/if}
       </div>
     {/each}
-    {#each jobs.tasks as t (t.id)}
+    {#each jobs.tasks.filter((t) => !t.quiet) as t (t.id)}
       {@const p = t.progress}
       <div class="job" animate:flip={{ duration: 220 }}>
         <div class="line">

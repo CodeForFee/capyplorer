@@ -1,7 +1,7 @@
 <!-- Places: home, known folders, pinned, drives, tools. Everything is a drop target. -->
 <script lang="ts">
-  import { ChartPie, CopyCheck, House, Settings, Trash, X } from "@lucide/svelte";
-  import { bookmarksVersion, byId } from "../lib/actions.svelte";
+  import { ChartPie, CopyCheck, House, Settings, Trash } from "@lucide/svelte";
+  import { bookmarksVersion, byId, placeMenu } from "../lib/actions.svelte";
   import { size } from "../lib/format";
   import { api } from "../lib/ipc/api";
   import type { Bookmark } from "../lib/ipc/types";
@@ -38,10 +38,11 @@
 
   function pinMenu(e: MouseEvent, b: Bookmark) {
     e.preventDefault();
-    openMenu(e, [
-      { label: "Open", run: () => go(b.path) },
-      { label: "Unpin", icon: X, run: async () => { await api.bookmarkRemove(b.path); bookmarksVersion.n++; } },
-    ]);
+    openMenu(e, placeMenu(b.path, { pinned: true }));
+  }
+  function menu(e: MouseEvent, path: string) {
+    e.preventDefault();
+    openMenu(e, placeMenu(path, { pinned: pins.some((p) => p.path.toLowerCase() === path.toLowerCase()) }));
   }
 
   // Reorder pins by dragging.
@@ -84,7 +85,7 @@
 
     <div class="group">Quick access</div>
     {#each ui.known.filter((k) => k.id !== "home") as k (k.id)}
-      <button class="item" class:on={isHere(k.path)} class:drop={ui.dropTarget === k.path} data-drop={k.path} onclick={(e) => go(k.path, e)} onauxclick={(e) => go(k.path, e)}>
+      <button class="item" class:on={isHere(k.path)} class:drop={ui.dropTarget === k.path} data-drop={k.path} onclick={(e) => go(k.path, e)} onauxclick={(e) => go(k.path, e)} oncontextmenu={(e) => menu(e, k.path)}>
         <FileIcon item={{ path: k.path, kind: "folder", isDir: true, offline: false }} size={16} />{labels[k.id]}
       </button>
     {/each}
@@ -111,7 +112,7 @@
 
     <div class="group">Drives</div>
     {#each ui.drives as d (d.path)}
-      <button class="item" class:on={pane.folder ? isUnder(pane.folder + "\\", d.path) || isHere(d.path) : false} class:drop={ui.dropTarget === d.path} data-drop={d.path} onclick={(e) => go(d.path, e)} title="{size(d.free)} free of {size(d.total)}">
+      <button class="item" class:on={pane.folder ? isUnder(pane.folder + "\\", d.path) || isHere(d.path) : false} class:drop={ui.dropTarget === d.path} data-drop={d.path} onclick={(e) => go(d.path, e)} oncontextmenu={(e) => menu(e, d.path)} title="{size(d.free)} free of {size(d.total)}">
         <FileIcon item={{ path: d.path, kind: "folder", isDir: true, offline: false }} size={16} />
         <span class="ellipsis grow">{d.label || "Local Disk"} <span class="faint">({d.path.slice(0, 2)})</span></span>
         {#if d.total}<span class="free">{size(d.free)}</span>{/if}

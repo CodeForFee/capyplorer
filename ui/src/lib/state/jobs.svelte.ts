@@ -9,6 +9,8 @@ import { errorToast, toast, ui } from "./ui.svelte";
 
 export interface TaskView extends TaskEvent {
   label: string;
+  /** Shown by its own view (disk usage, duplicates): no panel, no toast. */
+  quiet?: boolean;
 }
 
 export const jobs = $state({
@@ -19,9 +21,10 @@ export const jobs = $state({
 
 const taskLabels = new Map<number, string>();
 const taskDone = new Map<number, (r: unknown) => void>();
+const quietTasks = new Set<number>();
 
 export function activeCount() {
-  return jobs.list.filter((j) => !isFinal(j.state)).length + jobs.tasks.filter((t) => t.state === "running").length;
+  return jobs.list.filter((j) => !isFinal(j.state)).length + jobs.tasks.filter((t) => t.state === "running" && !t.quiet).length;
 }
 
 export const isFinal = (s: string) => s === "done" || s === "failed" || s === "cancelled";
@@ -43,21 +46,13 @@ export async function initJobs() {
     }
   });
   await on.task((e) => {
-    const label = taskLabels.get(e.id) ?? e.kind;
-    const i = jobs.tasks.findIndex((t) => t.id === e.id);
-    const v: TaskView = { ...(i >= 0 ? jobs.tasks[i] : {}), ...e, label };
-    if (i < 0) jobs.tasks = [...jobs.tasks, v];
-    else jobs.tasks[i] = v;
-    if (e.state !== "running") {
-      const cb = taskDone.get(e.id);
-      taskDone.delete(e.id);
-      if (e.state === "done") {
-        cb?.(e.result);
-        const r = e.result as BatchResult | undefined;
-        if (r && Array.isArray(r.outputs)) taskToast(label, r);
-      } else if (e.state === "failed") toast(`${label} failed: ${e.error}`, { kind: "error", ttl: 8000 });
-      setTimeout(() => (jobs.tasks = jobs.tasks.filter((t) => t.id !== e.id)), 2500);
+    // A fast task can finish before runTask() has registered it: keep the
+    // final event until it does, so no result is ever dropped.
+    if (e.state !== "running" && !taskLabels.has(e.id)) {
+      early.set(e.id, e);
+      return;
     }
+    handleTask(e);
   });
 }
 
@@ -94,15 +89,44 @@ export function submit(spec: JobSpec) {
   return api.submit({ verify: settings.verifyCopies, ...spec });
 }
 
-/** Start a background task; `label` is shown in the ops panel. */
-export async function runTask<R = unknown>(label: string, start: () => Promise<number>, done?: (r: R) => void) {
+/** Start a background task; `label` is shown in the ops panel unless `quiet`. */
+const early = new Map<number, TaskEvent>();
+
+function handleTask(e: TaskEvent) {
+  const label = taskLabels.get(e.id) ?? e.kind;
+  const i = jobs.tasks.findIndex((t) => t.id === e.id);
+  const v: TaskView = { ...(i >= 0 ? jobs.tasks[i] : {}), ...e, label, quiet: quietTasks.has(e.id) };
+  if (i < 0) jobs.tasks = [...jobs.tasks, v];
+  else jobs.tasks[i] = v;
+  if (e.state !== "running") {
+    const cb = taskDone.get(e.id);
+    taskDone.delete(e.id);
+    if (e.state === "done") {
+      cb?.(e.result);
+      const r = e.result as BatchResult | undefined;
+      if (r && Array.isArray(r.outputs) && !quietTasks.has(e.id)) taskToast(label, r);
+    } else if (e.state === "failed") toast(`${label} failed: ${e.error}`, { kind: "error", ttl: 8000 });
+    setTimeout(() => (jobs.tasks = jobs.tasks.filter((t) => t.id !== e.id)), 2500);
+  }
+}
+
+export async function runTask<R = unknown>(label: string, start: () => Promise<number>, done?: (r: R) => void, quiet = false) {
   try {
     const id = await start();
     taskLabels.set(id, label);
+    if (quiet) quietTasks.add(id);
     if (done) taskDone.set(id, done as (r: unknown) => void);
-    ui.opsOpen = true;
+    if (!quiet) ui.opsOpen = true;
     const t = jobs.tasks.find((x) => x.id === id);
-    if (t) t.label = label;
+    if (t) {
+      t.label = label;
+      t.quiet = quiet;
+    }
+    const finished = early.get(id);
+    if (finished) {
+      early.delete(id);
+      handleTask(finished);
+    }
     return id;
   } catch (e) {
     errorToast(e);

@@ -242,6 +242,22 @@
     padding: 10px 16px 14px;
     border-top: 1px solid var(--stroke);
   }
+  /* Inside the preview pane: fill the stage, no floating card. */
+  .compact .media {
+    padding: 0;
+  }
+  .compact .media img,
+  .compact .media video {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .compact .code {
+    font-size: 11.5px;
+    padding: 10px 12px;
+  }
   .compact .center p {
     text-align: center;
     padding: 0 8px;

@@ -5,7 +5,8 @@
   import { HOME, loc, parse, segments, title } from "../lib/paths";
   import { settings } from "../lib/state/settings.svelte";
   import { activePane } from "../lib/state/tabs.svelte";
-  import { ui } from "../lib/state/ui.svelte";
+  import { openMenu, ui } from "../lib/state/ui.svelte";
+  import { placeMenu } from "../lib/actions.svelte";
   import { activeCount } from "../lib/state/jobs.svelte";
   import { viewTransition } from "../lib/motion/motion";
 
@@ -160,7 +161,7 @@
         {/if}
         {#each crumbs as c, i (c.path)}
           {#if i > 0}<ChevronRight size={13} class="faint" />{/if}
-          <button class="crumb" class:last={i === crumbs.length - 1} data-drop={c.path} onclick={() => pane.navigate(c.path, "up")}>{c.name}</button>
+          <button class="crumb" class:last={i === crumbs.length - 1} data-drop={c.path} onclick={() => pane.navigate(c.path, "up")} oncontextmenu={(e) => { e.preventDefault(); openMenu(e, placeMenu(c.path)); }}>{c.name}</button>
         {/each}
         <div class="filler" onclick={startEdit} role="presentation"></div>
       </div>

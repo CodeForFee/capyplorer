@@ -243,6 +243,7 @@ export const actions: Action[] = [
   { id: "hidden", label: "Show/hide hidden files", icon: I.EyeOff, keys: "Ctrl+H", run: () => (settings.showHidden = !settings.showHidden) },
   { id: "preview-pane", label: "Toggle preview pane", icon: I.PanelRight, keys: "Alt+P", run: () => (settings.previewPane = !settings.previewPane) },
 
+  { id: "folder-sizes", label: "Calculate folder sizes", icon: I.Ruler, keys: "Ctrl+Shift+S", when: inFolder, run: () => pane().calcFolderSizes() },
   { id: "dupes", label: "Find duplicate files here", icon: I.CopyCheck, when: inFolder, run: () => pane().navigate(loc.dupes(here()!)) },
   { id: "usage", label: "Analyze disk space here", icon: I.ChartPie, when: inFolder, run: () => pane().navigate(loc.usage(here()!)) },
   { id: "trash", label: "Open Recycle Bin", icon: I.Trash, run: () => pane().navigate(TRASH) },
@@ -367,6 +368,36 @@ export function itemMenu(p: Pane): MenuItem[] {
   return m;
 }
 
+/** Menu for a place (drive, sidebar folder, home tile, recent, breadcrumb). */
+export function placeMenu(path: string, opts: { pinned?: boolean } = {}): MenuItem[] {
+  const p = pane();
+  return [
+    { label: "Open", icon: I.FolderOpen, run: () => p.navigate(path) },
+    { label: "Open in new tab", icon: I.SquarePlus, run: () => newTab(path) },
+    {
+      label: "Open on the other side",
+      icon: I.Columns2,
+      run: () => {
+        const t = activeTab();
+        if (t.panes.length === 1) t.toggleSplit();
+        t.panes[1 - t.active].navigate(path);
+      },
+    },
+    { separator: true },
+    { label: "Search in here", icon: I.Search, run: () => { p.navigate(path); setTimeout(() => window.dispatchEvent(new CustomEvent("cp:find")), 60); } },
+    { label: "Analyze disk space", icon: I.ChartPie, run: () => p.navigate(loc.usage(path)) },
+    { label: "Find duplicates", icon: I.CopyCheck, run: () => p.navigate(loc.dupes(path)) },
+    { separator: true },
+    { label: "Copy path", icon: I.Link, run: () => { void navigator.clipboard.writeText(path); toast("Path copied", { ttl: 1400 }); } },
+    { label: "Open terminal here", icon: I.SquareTerminal, run: () => void api.openTerminal(path).catch(errorToast) },
+    opts.pinned
+      ? { label: "Unpin from sidebar", icon: I.PinOff, run: async () => { await api.bookmarkRemove(path); bookmarksVersion.n++; } }
+      : { label: "Pin to sidebar", icon: I.Pin, run: () => bookmarkHere(path) },
+    { separator: true },
+    { label: "Properties", icon: I.Info, run: async () => { const e = await api.stat(path).catch(() => null); if (e) openDialog(InfoDialog, { items: [{ ...e, path }] }); } },
+  ];
+}
+
 export function backgroundMenu(p: Pane): MenuItem[] {
   const m: MenuItem[] = [
     {
@@ -383,7 +414,7 @@ export function backgroundMenu(p: Pane): MenuItem[] {
     { separator: true },
   ];
   if (p.folder) {
-    m.push(item("paste"), item("undo"), { separator: true }, item("new-folder"), item("new-file"), { separator: true }, item("terminal"), item("vscode"), item("pin"), { separator: true }, item("dupes"), item("usage"));
+    m.push(item("paste"), item("undo"), { separator: true }, item("new-folder"), item("new-file"), { separator: true }, item("folder-sizes"), item("terminal"), item("vscode"), item("pin"), { separator: true }, item("dupes"), item("usage"));
   }
   return m;
 }

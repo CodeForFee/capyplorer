@@ -9,7 +9,7 @@
   import type { Pane } from "../lib/state/tabs.svelte";
   import { errorToast, ui } from "../lib/state/ui.svelte";
   import FileView from "./FileView.svelte";
-  import Preview from "./Preview.svelte";
+  import PreviewPane from "./PreviewPane.svelte";
   import DupesView from "./views/DupesView.svelte";
   import HomeView from "./views/HomeView.svelte";
   import TrashView from "./views/TrashView.svelte";
@@ -35,58 +35,53 @@
 <section class="pane glass" class:active onpointerdowncapture={onactivate} aria-label={pane.title}>
   <div class="main">
     <div class="content">
-      {#if l.kind === "home"}
-        <HomeView {pane} />
-      {:else if l.kind === "trash"}
-        <TrashView />
-      {:else if l.kind === "usage"}
-        <UsageView {pane} root={l.root} />
-      {:else if l.kind === "dupes"}
-        <DupesView {pane} root={l.root} />
-      {:else if pane.error}
-        <div class="state">
-          <FolderX size={44} strokeWidth={1.3} />
-          <b>Can't open this location</b>
-          <span class="faint">{pane.error}</span>
-          <button class="btn" onclick={() => pane.refresh()}>Try again</button>
+      <!-- Typing a search must not re-mount the view on every key. -->
+      {#key l.kind === "search" ? "search" : pane.location}
+        <div class="navin" data-dir={pane.navDir}>
+        {#if l.kind === "home"}
+          <HomeView {pane} />
+        {:else if l.kind === "trash"}
+          <TrashView />
+        {:else if l.kind === "usage"}
+          <UsageView {pane} root={l.root} />
+        {:else if l.kind === "dupes"}
+          <DupesView {pane} root={l.root} />
+        {:else if pane.error}
+          <div class="state">
+            <FolderX size={44} strokeWidth={1.3} />
+            <b>Can't open this location</b>
+            <span class="faint">{pane.error}</span>
+            <button class="btn" onclick={() => pane.refresh()}>Try again</button>
+          </div>
+        {:else}
+          {#if l.kind === "search" && pane.searchInfo?.error}
+            <div class="banner error">{pane.searchInfo.error}</div>
+          {/if}
+          {#if l.kind === "search" && indexing}
+            <div class="banner">
+              <Loader size={14} class="spin" /> Indexing {ui.index?.building ?? ""}… results may be incomplete.
+              {#if ui.index && !ui.index.serviceAvailable}
+                <button class="btn ghost" onclick={speedUp}><Zap size={13} /> Make indexing instant (one-time admin)</button>
+              {/if}
+            </div>
+          {/if}
+          <FileView {pane} {active} />
+          {#if !pane.loading && !pane.visible.length}
+            <div class="state overlay">
+              {#if l.kind === "search"}
+                <SearchX size={40} strokeWidth={1.3} /><b>No matches</b><span class="faint">Try fewer words, or <kbd>*.ext</kbd>, <kbd>size:&gt;10mb</kbd>, <kbd>dm:week</kbd></span>
+              {:else}
+                <span class="faint">This folder is empty</span>
+              {/if}
+            </div>
+          {/if}
+        {/if}
         </div>
-      {:else}
-        {#if l.kind === "search" && pane.searchInfo?.error}
-          <div class="banner error">{pane.searchInfo.error}</div>
-        {/if}
-        {#if l.kind === "search" && indexing}
-          <div class="banner">
-            <Loader size={14} class="spin" /> Indexing {ui.index?.building ?? ""}… results may be incomplete.
-            {#if ui.index && !ui.index.serviceAvailable}
-              <button class="btn ghost" onclick={speedUp}><Zap size={13} /> Make indexing instant (one-time admin)</button>
-            {/if}
-          </div>
-        {/if}
-        <FileView {pane} {active} />
-        {#if !pane.loading && !pane.visible.length}
-          <div class="state overlay">
-            {#if l.kind === "search"}
-              <SearchX size={40} strokeWidth={1.3} /><b>No matches</b><span class="faint">Try fewer words, or <kbd>*.ext</kbd>, <kbd>size:&gt;10mb</kbd>, <kbd>dm:week</kbd></span>
-            {:else}
-              <span class="faint">This folder is empty</span>
-            {/if}
-          </div>
-        {/if}
-      {/if}
+      {/key}
     </div>
 
     {#if settings.previewPane && (l.kind === "folder" || l.kind === "search")}
-      <aside class="side" transition:slideRight>
-        {#if focused}
-          {#key focused.path}<Preview item={focused} compact />{/key}
-          <div class="sidemeta">
-            <b class="ellipsis">{focused.name}</b>
-            <span class="faint">{focused.isDir ? "Folder" : size(focused.size)} · {new Date(focused.modified).toLocaleString()}</span>
-          </div>
-        {:else}
-          <div class="state faint">Select a file to preview</div>
-        {/if}
-      </aside>
+      <div class="sidewrap" in:slideRight><PreviewPane item={focused} {pane} /></div>
     {/if}
   </div>
 
@@ -130,6 +125,37 @@
     display: flex;
     min-height: 0;
   }
+  .navin {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    animation: nav-fade 160ms var(--ease-out) both;
+  }
+  .navin[data-dir="forward"] {
+    animation: nav-fwd 240ms var(--ease-out) both;
+  }
+  .navin[data-dir="back"] {
+    animation: nav-back 240ms var(--ease-out) both;
+  }
+  @keyframes nav-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes nav-fwd {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+  @keyframes nav-back {
+    from {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+  }
   .content {
     position: relative;
     flex: 1;
@@ -137,20 +163,9 @@
     display: flex;
     flex-direction: column;
   }
-  .side {
-    width: 300px;
-    flex: none;
-    border-left: 1px solid var(--stroke);
+  .sidewrap {
     display: flex;
-    flex-direction: column;
     min-height: 0;
-  }
-  .sidemeta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 14px;
-    border-top: 1px solid var(--stroke);
   }
   .state {
     margin: auto;

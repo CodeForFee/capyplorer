@@ -171,6 +171,11 @@
           <button class="col c-path" class:sorted={pane.sortKey === "path"} onclick={() => pane.setSort("path")}>Folder</button>
         {/if}
       {/each}
+      {#if pane.folder && pane.visible.some((i) => i.isDir)}
+        <button class="calc" disabled={pane.sizing} title="Measure the size of every folder here" onclick={() => pane.calcFolderSizes()}>
+          {pane.sizing ? "Measuring…" : "Folder sizes"}
+        </button>
+      {/if}
     </div>
   {/if}
 
@@ -238,7 +243,9 @@
           {#if isSearch}<div class="c-path cell ellipsis faint" title={item.path}>{parent(item.path)}</div>{/if}
           <div class="c-date cell muted">{date(item.modified)}</div>
           <div class="c-kind cell muted ellipsis">{kindLabel(item.kind, item.name)}</div>
-          <div class="c-size cell mono muted">{item.isDir ? "" : size(item.size)}</div>
+          <div class="c-size cell mono muted">
+            {#if !item.isDir}{size(item.size)}{:else if pane.dirSizes[item.path] !== undefined}<span class="dsize">{size(pane.dirSizes[item.path])}</span>{/if}
+          </div>
         {/if}
       </div>
     {/snippet}
@@ -291,6 +298,33 @@
   }
   .col.sorted {
     color: var(--text);
+  }
+  .calc {
+    all: unset;
+    align-self: center;
+    margin-left: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: var(--accent);
+    background: var(--sel);
+    white-space: nowrap;
+    transition: background var(--t-fast);
+  }
+  .calc:hover {
+    background: var(--sel-strong);
+  }
+  .calc:disabled {
+    opacity: 0.7;
+  }
+  .dsize {
+    color: var(--accent);
+    animation: fade-in var(--t-mid) var(--ease-out);
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
   .c-name {
     flex: 1 1 auto;

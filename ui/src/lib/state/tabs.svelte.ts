@@ -2,7 +2,6 @@
 
 import { api } from "../ipc/api";
 import type { Item } from "../ipc/types";
-import { viewTransition } from "../motion/motion";
 import { HOME, join, parent, parse, title } from "../paths";
 import { settings } from "./settings.svelte";
 import { errorToast } from "./ui.svelte";
@@ -18,9 +17,14 @@ export class Pane {
   private backStack: string[] = [];
   private fwdStack: string[] = [];
   canBack = $state(false);
+  /** Direction of the last navigation, for the enter animation. */
+  navDir = $state<"forward" | "back" | "none">("none");
   canForward = $state(false);
 
   items = $state.raw<Item[]>([]);
+  /** Folder sizes computed on demand (Explorer never shows these). */
+  dirSizes = $state.raw<Record<string, number>>({});
+  sizing = $state(false);
   loading = $state(false);
   error = $state<string | null>(null);
   selected = $state.raw<Set<string>>(new Set());
@@ -62,7 +66,7 @@ export class Pane {
       let c = 0;
       switch (k) {
         case "size":
-          c = a.size - b.size;
+          c = (a.isDir ? (this.dirSizes[a.path] ?? -1) : a.size) - (b.isDir ? (this.dirSizes[b.path] ?? -1) : b.size);
           break;
         case "modified":
           c = a.modified - b.modified;
@@ -104,14 +108,15 @@ export class Pane {
     }
     this.syncHist();
     const dir = mode === "back" || mode === "up" ? "back" : mode === "replace" || mode === "refresh" ? "none" : "forward";
-    viewTransition(dir, async () => {
-      this.location = to;
-      this.userSorted = false;
-      this.selected = new Set(select ? [select] : []);
-      this.focus = select ?? null;
-      this.anchor = select ?? null;
-      await this.load(true);
-    });
+    // The new content animates in on its own (see Pane.svelte). Nothing waits
+    // for the disk here, so navigation never freezes the screen.
+    this.navDir = dir;
+    this.location = to;
+    this.userSorted = false;
+    this.selected = new Set(select ? [select] : []);
+    this.focus = select ?? null;
+    this.anchor = select ?? null;
+    void this.load(true);
   }
 
   back() {
@@ -155,6 +160,10 @@ export class Pane {
   load(fresh: boolean): Promise<void> {
     const seq = ++this.loadSeq;
     const l = parse(this.location);
+    if (fresh) {
+      this.dirSizes = {};
+      this.sizing = false;
+    }
     this.error = null;
     this.searchInfo = null;
     if (this.watched && this.watched !== this.folder) {
@@ -211,6 +220,25 @@ export class Pane {
           if (seq === this.loadSeq) this.loading = false;
         });
     });
+  }
+
+  /** Measure every folder shown, a few at a time, filling the Size column as results arrive. */
+  async calcFolderSizes() {
+    if (this.sizing) return;
+    const seq = this.loadSeq;
+    const dirs = this.visible.filter((i) => i.isDir && this.dirSizes[i.path] === undefined).map((i) => i.path);
+    if (!dirs.length) return;
+    this.sizing = true;
+    let next = 0;
+    const worker = async () => {
+      while (next < dirs.length && seq === this.loadSeq) {
+        const d = dirs[next++];
+        const r = await api.folderSize(d).catch(() => null);
+        if (r && seq === this.loadSeq) this.dirSizes = { ...this.dirSizes, [d]: r.bytes };
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    this.sizing = false;
   }
 
   private async runSearch(seq: number, q: string, scope: string | null) {

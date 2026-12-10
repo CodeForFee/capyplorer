@@ -127,7 +127,8 @@ pub struct UsageNode {
     pub children: Vec<UsageNode>,
 }
 
-/// Size tree of `root`, `depth` levels deep, biggest first. Small items at
+/// Size tree of `root`, `depth` levels deep, biggest first. Progress reports
+/// items scanned in `done` and bytes seen so far in `total`. Small items at
 /// each level are folded into one "other" node so the chart stays readable.
 pub fn disk_usage(root: &str, depth: usize, cancel: &Cancel, progress: &dyn Fn(Progress)) -> Result<UsageNode> {
     let root_p = PathBuf::from(root);
@@ -135,6 +136,7 @@ pub fn disk_usage(root: &str, depth: usize, cancel: &Cancel, progress: &dyn Fn(P
     let mut own: HashMap<PathBuf, (u64, u64)> = HashMap::new();
     let mut kids: HashMap<PathBuf, Vec<(PathBuf, bool, u64)>> = HashMap::new();
     let mut n = 0u64;
+    let mut bytes = 0u64;
     for e in jwalk::WalkDir::new(&root_p).skip_hidden(false).follow_links(false) {
         cancel.check()?;
         let Ok(e) = e else { continue };
@@ -151,8 +153,10 @@ pub fn disk_usage(root: &str, depth: usize, cancel: &Cancel, progress: &dyn Fn(P
         }
         kids.entry(parent).or_default().push((e.path(), is_dir, size));
         n += 1;
-        if n % 5000 == 0 {
-            progress(Progress { done: n, total: 0, message: e.parent_path.to_string_lossy().into_owned() });
+        bytes += size;
+        if n % 2000 == 0 {
+            // The total is unknown while scanning: `total` carries the bytes seen so far.
+            progress(Progress { done: n, total: bytes, message: e.parent_path.to_string_lossy().into_owned() });
         }
     }
 

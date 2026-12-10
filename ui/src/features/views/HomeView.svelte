@@ -5,7 +5,8 @@
   import { api } from "../../lib/ipc/api";
   import { baseName, parent } from "../../lib/paths";
   import type { Pane } from "../../lib/state/tabs.svelte";
-  import { ui } from "../../lib/state/ui.svelte";
+  import { openMenu, ui } from "../../lib/state/ui.svelte";
+  import { placeMenu } from "../../lib/actions.svelte";
   import FileIcon from "../FileIcon.svelte";
 
   let { pane }: { pane: Pane } = $props();
@@ -16,6 +17,11 @@
   });
 
   const labels: Record<string, string> = { desktop: "Desktop", downloads: "Downloads", documents: "Documents", pictures: "Pictures", music: "Music", videos: "Videos" };
+  function place(e: MouseEvent, path: string) {
+    e.preventDefault();
+    e.stopPropagation();
+    openMenu(e, placeMenu(path));
+  }
   const folder = (path: string) => ({ path, kind: "folder" as const, isDir: true, offline: false });
 </script>
 
@@ -24,7 +30,7 @@
     <h2>Folders</h2>
     <div class="grid">
       {#each ui.known.filter((k) => k.id !== "home") as k, i (k.id)}
-        <button class="card tile" style:--d="{i * 25}ms" onclick={() => pane.navigate(k.path)} data-drop={k.path}>
+        <button class="card tile" style:--d="{i * 25}ms" onclick={() => pane.navigate(k.path)} oncontextmenu={(e) => place(e, k.path)} data-drop={k.path}>
           <FileIcon item={folder(k.path)} size={40} />
           <span>{labels[k.id]}</span>
         </button>
@@ -35,7 +41,7 @@
     <div class="grid">
       {#each ui.drives as d, i (d.path)}
         {@const used = d.total ? (d.total - d.free) / d.total : 0}
-        <button class="card drive" style:--d="{150 + i * 25}ms" onclick={() => pane.navigate(d.path)} data-drop={d.path}>
+        <button class="card drive" style:--d="{150 + i * 25}ms" onclick={() => pane.navigate(d.path)} oncontextmenu={(e) => place(e, d.path)} data-drop={d.path}>
           <FileIcon item={folder(d.path)} size={36} />
           <div class="dinfo">
             <div class="dname"><b>{d.label || "Local Disk"}</b><span class="letter">{d.path.slice(0, 2)}</span></div>
@@ -52,7 +58,7 @@
       <h2><Clock size={13} /> Recent</h2>
       <div class="card recent" style:--d="260ms">
         {#each recent as p (p)}
-          <button class="rrow" onclick={() => pane.navigate(p)}>
+          <button class="rrow" onclick={() => pane.navigate(p)} oncontextmenu={(e) => place(e, p)}>
             <FileIcon item={folder(p)} size={20} />
             <span class="rname ellipsis">{baseName(p)}</span>
             <span class="rpath ellipsis">{parent(p)}</span>
@@ -105,8 +111,6 @@
     box-sizing: border-box;
     border-radius: var(--r-l);
     background: var(--surface-2);
-    animation: rise var(--t-slow) var(--ease-spring) both;
-    animation-delay: var(--d);
   }
   .tile,
   .drive {
@@ -165,7 +169,7 @@
     background: var(--accent);
     transform-origin: left;
     animation: grow var(--t-slow) var(--ease-out) both;
-    animation-delay: calc(var(--d) + 120ms);
+    animation-delay: 80ms;
   }
   .bar.full i {
     background: var(--danger);
