@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "capyplorer"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-convert",
  "cp-core",
@@ -783,7 +783,7 @@ checksum = "7f8f80099a98041a3d1622845c271458a2d73e688351bf3cb999266764b81d48"
 
 [[package]]
 name = "cp-convert"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "cp-shell",
@@ -805,7 +805,7 @@ dependencies = [
 
 [[package]]
 name = "cp-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -813,7 +813,7 @@ dependencies = [
 
 [[package]]
 name = "cp-fs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "jwalk",
@@ -828,7 +828,7 @@ dependencies = [
 
 [[package]]
 name = "cp-index"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "cp-fs",
@@ -844,7 +844,7 @@ dependencies = [
 
 [[package]]
 name = "cp-indexer-svc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-index",
  "windows 0.61.3",
@@ -853,7 +853,7 @@ dependencies = [
 
 [[package]]
 name = "cp-ops"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "crossbeam-channel",
@@ -867,7 +867,7 @@ dependencies = [
 
 [[package]]
 name = "cp-preview"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "image",
@@ -876,7 +876,7 @@ dependencies = [
 
 [[package]]
 name = "cp-shell"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "crossbeam-channel",
@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "cp-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cp-core",
  "parking_lot",

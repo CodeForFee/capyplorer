@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/cp-core", "crates/cp-fs", "crates/cp-ops", "crates/cp-index", "crates/cp-indexer-svc", "crates/cp-shell", "crates/cp-store", "crates/cp-preview", "crates/cp-convert", "app"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT"
 rust-version = "1.85"
